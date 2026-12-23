@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: keqing-project-control
+    runtime: python
+    plan: free
+    branch: main
+    rootDir: .
+    buildCommand: pip install -r cloud/requirements.txt
+    startCommand: uvicorn cloud.main:app --host 0.0.0.0 --port $PORT
+    autoDeploy: yes
+    healthCheckPath: /api/health
+    envVars:
+      # PROJECT_SYNC_TOKEN: shared secret for POST /api/sync/* (local agent -> cloud).
+      # Set to the same value as scripts/.sync_token on the Windows machine.
+      # Never commit this value or expose it to the browser.
+      - key: PROJECT_SYNC_TOKEN
+        sync: false
+      # Optional HTTP Basic password for read-only dashboard access (user: keqing).
+      - key: DASHBOARD_ACCESS_PASSWORD
+        sync: false
+      - key: HEARTBEAT_TIMEOUT_S
+        value: "45"
+      - key: PYTHONPATH
+        value: .

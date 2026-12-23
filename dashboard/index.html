@@ -1,0 +1,5025 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <title>KEQING / PROJECT CONTROL</title>
+  <meta name="description" content="Mahalliy ierarxik AI dasturlash jarayonini monitoring qilish paneli." />
+  <meta property="og:title" content="KEQING / PROJECT CONTROL" />
+  <meta property="og:description" content="Mahalliy ierarxik AI dasturlash jarayonini monitoring qilish paneli." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg-obsidian: #060607;
+      --bg-deep: #0a0a0c;
+      --bg-glass: rgba(12, 12, 15, 0.78);
+      --bg-glass-strong: rgba(15, 15, 18, 0.9);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --bg-active: rgba(255, 255, 255, 0.1);
+      --bg-elevated: rgba(255, 255, 255, 0.035);
+      --line-subtle: rgba(255, 255, 255, 0.08);
+      --line-default: rgba(255, 255, 255, 0.14);
+      --line-strong: rgba(255, 255, 255, 0.3);
+      --line-focus: rgba(255, 255, 255, 0.85);
+      --text-primary: #f5f5f7;
+      --text-secondary: #a8a8b2;
+      --text-muted: #82828d;
+      --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --topbar-h: 52px;
+      --nav-w: 224px;
+      --inspector-w: 368px;
+      --radius: 2px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --grid-minor: rgba(255, 255, 255, 0.028);
+      --grid-major: rgba(255, 255, 255, 0.058);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: 0.006em;
+    }
+
+    .mono, .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular-only {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      background: transparent;
+      border: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+      outline: 1px solid var(--line-focus);
+      outline-offset: -1px;
+    }
+
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Shell layout */
+    .app-shell {
+      display: grid;
+      grid-template-rows: var(--topbar-h) 1fr;
+      width: 100vw;
+      height: 100vh;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.032) 0%, rgba(6, 6, 7, 0) 62%),
+        var(--bg-obsidian);
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line-default);
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 40;
+      min-width: 0;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .topbar-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--line-default);
+      flex-shrink: 0;
+    }
+
+    .conn-readout {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    .conn-glyph {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border: 1px solid var(--text-secondary);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .conn-glyph.live {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .conn-glyph.polling {
+      border-color: var(--text-primary);
+      background: linear-gradient(135deg, var(--text-primary) 50%, transparent 50%);
+    }
+
+    .conn-glyph.connecting {
+      border-color: var(--text-primary);
+      border-style: dashed;
+    }
+
+    .conn-glyph.offline {
+      border-color: var(--text-secondary);
+      background: transparent;
+    }
+    .conn-glyph.offline::after {
+      content: "";
+      position: absolute;
+      left: -1px;
+      right: -1px;
+      top: 50%;
+      height: 1px;
+      background: var(--text-primary);
+      transform: rotate(-45deg);
+    }
+
+    .meta-pair {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 11px;
+    }
+
+    .meta-label {
+      color: var(--text-muted);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .meta-value {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta-value.muted {
+      color: var(--text-secondary);
+    }
+
+    .meta-value.strong {
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--line-default);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--line-strong);
+    }
+
+    .btn:active:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--text-primary);
+      color: var(--bg-obsidian);
+      border-color: var(--text-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--line-subtle);
+    }
+
+    .btn-icon {
+      width: 30px;
+      padding: 0;
+    }
+
+    .btn-sm {
+      height: 26px;
+      padding: 0 9px;
+      font-size: 10.5px;
+    }
+
+    .btn-sm.btn-icon {
+      width: 26px;
+      padding: 0;
+    }
+
+    .btn.active {
+      background: var(--text-primary);
+      color: var(--bg-obsidian);
+      border-color: var(--text-primary);
+    }
+
+    /* Main workspace 3-column grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: var(--nav-w) minmax(0, 1fr) var(--inspector-w);
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .workspace.nav-collapsed {
+      grid-template-columns: 0px minmax(0, 1fr) var(--inspector-w);
+    }
+
+    .workspace.inspector-collapsed {
+      grid-template-columns: var(--nav-w) minmax(0, 1fr) 0px;
+    }
+
+    .workspace.nav-collapsed.inspector-collapsed {
+      grid-template-columns: 0px minmax(0, 1fr) 0px;
+    }
+
+    /* Left navigation panel */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--line-default);
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      min-height: 0;
+      overflow: hidden;
+      z-index: 25;
+    }
+
+    .workspace.nav-collapsed .sidebar {
+      border-right-width: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .sidebar-search {
+      padding: 12px;
+      border-bottom: 1px solid var(--line-subtle);
+      position: relative;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--line-default);
+      border-radius: var(--radius);
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .search-wrap:focus-within {
+      border-color: var(--line-focus);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      width: 12px;
+      height: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 28px 0 28px;
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .search-results {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 46px;
+      max-height: 290px;
+      overflow-y: auto;
+      background: rgba(10, 10, 12, 0.98);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      z-index: 60;
+      display: none;
+    }
+
+    .search-results.open {
+      display: block;
+    }
+
+    .search-result-item {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color 120ms var(--ease);
+    }
+
+    .search-result-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-result-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .search-result-title {
+      font-size: 12px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .search-result-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px;
+      text-align: left;
+      color: var(--text-secondary);
+      border-left: 2px solid transparent;
+      font-size: 12.5px;
+      letter-spacing: 0.01em;
+      transition: background-color 120ms var(--ease), color 120ms var(--ease), border-color 120ms var(--ease);
+      white-space: nowrap;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--bg-active);
+      color: var(--text-primary);
+      border-left-color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .nav-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .nav-item.active .nav-count {
+      color: var(--text-primary);
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--line-subtle);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .endpoint-line {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 8px;
+      margin-top: 2px;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    /* Monochrome geometric status glyphs (accessible without color) */
+    .st-glyph {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 11px;
+      height: 11px;
+      flex-shrink: 0;
+      font-size: 9px;
+      line-height: 1;
+      border: 1px solid var(--text-secondary);
+      border-radius: 1px;
+      position: relative;
+    }
+
+    .st-glyph.verified {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: var(--bg-obsidian);
+    }
+    .st-glyph.verified::after {
+      content: "";
+      width: 5px;
+      height: 3px;
+      border-left: 1.5px solid var(--bg-obsidian);
+      border-bottom: 1.5px solid var(--bg-obsidian);
+      transform: rotate(-45deg) translateY(-0.5px);
+    }
+
+    .st-glyph.tested {
+      border-color: var(--text-primary);
+      background: transparent;
+    }
+    .st-glyph.tested::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      background: var(--text-primary);
+      border-radius: 50%;
+    }
+
+    .st-glyph.implemented, .st-glyph.completed {
+      border-color: var(--text-primary);
+      background: linear-gradient(135deg, var(--text-primary) 50%, transparent 50%);
+    }
+
+    .st-glyph.in_progress {
+      border-color: var(--text-primary);
+      background: transparent;
+    }
+    .st-glyph.in_progress::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      background: var(--text-primary);
+    }
+
+    .st-glyph.blocked {
+      border-color: var(--text-primary);
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 2px,
+        var(--text-primary) 2px,
+        var(--text-primary) 3px
+      );
+    }
+
+    .st-glyph.failed {
+      border-color: var(--text-primary);
+      background: transparent;
+    }
+    .st-glyph.failed::before,
+    .st-glyph.failed::after {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 1.2px;
+      background: var(--text-primary);
+    }
+    .st-glyph.failed::before { transform: rotate(45deg); }
+    .st-glyph.failed::after { transform: rotate(-45deg); }
+
+    .st-glyph.pending {
+      border-color: var(--text-muted);
+      border-style: dashed;
+    }
+
+    .st-glyph.unknown {
+      border-color: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    .st-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .st-label.muted {
+      color: var(--text-secondary);
+    }
+
+    /* Main content viewport */
+    .main-viewport {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+      background-color: var(--bg-obsidian);
+    }
+
+    /* Offline / stale banner (never shows stale as live) */
+    .state-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 16px;
+      border-bottom: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.045);
+      font-size: 11.5px;
+      color: var(--text-primary);
+      z-index: 20;
+    }
+
+    .state-banner.visible {
+      display: flex;
+    }
+
+    .state-banner-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .state-banner strong {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    .view-pane {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .view-pane.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-pane.map-pane {
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Section framing */
+    .pane-inner {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 1400px;
+      width: 100%;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line-default);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .section-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* KPI Metrics Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border: 1px solid var(--line-default);
+      background: var(--bg-glass);
+    }
+
+    .metric-cell {
+      padding: 16px 18px;
+      border-right: 1px solid var(--line-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .metric-cell:last-child {
+      border-right: none;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 500;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .metric-value.empty {
+      color: var(--text-muted);
+    }
+
+    .metric-detail {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-bar {
+      height: 2px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.09);
+      margin-top: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-bar-fill {
+      height: 100%;
+      background: var(--text-primary);
+      width: 0%;
+      transition: transform 240ms var(--ease), width 240ms var(--ease);
+    }
+
+    .metric-bar-fill.hatched {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--text-primary),
+        var(--text-primary) 2px,
+        rgba(255, 255, 255, 0.25) 2px,
+        rgba(255, 255, 255, 0.25) 4px
+      );
+    }
+
+    /* Overview 2-col row */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Panel box */
+    .panel {
+      border: 1px solid var(--line-default);
+      background: var(--bg-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--line-subtle);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    /* CURRENT WORK LOCATION exact structured block */
+    .location-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-family: var(--font-mono);
+    }
+
+    .loc-row {
+      display: grid;
+      grid-template-columns: 128px minmax(0, 1fr);
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line-subtle);
+      align-items: baseline;
+    }
+
+    .loc-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .loc-key {
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .loc-val {
+      font-size: 12.5px;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .loc-val.sub {
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      margin-top: 2px;
+    }
+
+    .loc-val.missing {
+      color: var(--text-muted);
+      font-style: normal;
+    }
+
+    /* Timeline */
+    .timeline-strip {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(190px, 1fr);
+      gap: 0;
+      border: 1px solid var(--line-default);
+      background: var(--bg-glass);
+      overflow-x: auto;
+    }
+
+    .timeline-phase {
+      padding: 14px 16px;
+      border-right: 1px solid var(--line-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      position: relative;
+      transition: background-color 140ms var(--ease);
+    }
+
+    .timeline-phase:last-child {
+      border-right: none;
+    }
+
+    .timeline-phase:hover {
+      background: var(--bg-hover);
+    }
+
+    .timeline-phase.in_progress {
+      background: rgba(255, 255, 255, 0.045);
+      box-shadow: inset 0 2px 0 var(--text-primary);
+    }
+
+    .timeline-phase.verified {
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .timeline-phase.blocked {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.015),
+        rgba(255, 255, 255, 0.015) 6px,
+        rgba(255, 255, 255, 0.045) 6px,
+        rgba(255, 255, 255, 0.045) 7px
+      );
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .timeline-phase-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .timeline-phase-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timeline-phase-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .timeline-blocker {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-primary);
+      padding-top: 6px;
+      border-top: 1px dashed var(--line-default);
+      line-height: 1.35;
+    }
+
+    /* Project Map Canvas & Toolbar */
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--line-default);
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 15;
+      min-height: 44px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .crumb-btn {
+      color: var(--text-secondary);
+      padding: 2px 4px;
+      text-transform: uppercase;
+      transition: color 120ms var(--ease);
+    }
+
+    .crumb-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .crumb-btn.current {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .crumb-slash {
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .map-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--line-default);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .segmented button {
+      height: 26px;
+      padding: 0 9px;
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      border-right: 1px solid var(--line-subtle);
+      transition: background-color 120ms var(--ease), color 120ms var(--ease);
+    }
+
+    .segmented button:last-child {
+      border-right: none;
+    }
+
+    .segmented button.active {
+      background: var(--text-primary);
+      color: var(--bg-obsidian);
+    }
+
+    .zoom-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .map-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      background-color: var(--bg-obsidian);
+      background-image:
+        linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+      background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+    }
+
+    .map-stage.dragging {
+      cursor: grabbing;
+    }
+
+    .map-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-node {
+      cursor: pointer;
+    }
+
+    .map-node-rect {
+      transition: fill 120ms var(--ease), stroke 120ms var(--ease), stroke-opacity 120ms var(--ease);
+    }
+
+    .map-node:hover .map-node-rect {
+      stroke: rgba(255, 255, 255, 0.72);
+    }
+
+    .map-empty-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      pointer-events: none;
+    }
+
+    .map-empty-overlay.hidden {
+      display: none;
+    }
+
+    .map-empty-card {
+      pointer-events: auto;
+      max-width: 460px;
+      width: 100%;
+      border: 1px solid var(--line-default);
+      background: rgba(8, 8, 10, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .map-empty-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .map-empty-body {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .map-empty-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--line-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .map-hud-bottom {
+      position: absolute;
+      left: 14px;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 10px;
+      border: 1px solid var(--line-subtle);
+      background: rgba(8, 8, 10, 0.8);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Data tables & lists */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .data-table-wrap {
+      border: 1px solid var(--line-default);
+      background: var(--bg-glass);
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12.5px;
+    }
+
+    table.data-table th {
+      padding: 9px 14px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--line-default);
+      background: rgba(255, 255, 255, 0.025);
+      white-space: nowrap;
+    }
+
+    table.data-table th.num, table.data-table td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.data-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line-subtle);
+      color: var(--text-primary);
+      vertical-align: top;
+    }
+
+    table.data-table tbody tr {
+      cursor: pointer;
+      transition: background-color 110ms var(--ease);
+    }
+
+    table.data-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    table.data-table tbody tr.selected {
+      background: var(--bg-active);
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .path-cell {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    .empty-state {
+      border: 1px solid var(--line-default);
+      background: var(--bg-glass);
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .empty-state-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .empty-state-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      max-width: 560px;
+    }
+
+    /* Work History list */
+    .history-list {
+      border: 1px solid var(--line-default);
+      background: var(--bg-glass);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-row {
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .history-row:last-child {
+      border-bottom: none;
+    }
+
+    .history-head {
+      width: 100%;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: 142px 156px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      transition: background-color 110ms var(--ease);
+    }
+
+    .history-head:hover {
+      background: var(--bg-hover);
+    }
+
+    .history-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .history-type {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-msg {
+      font-size: 12.5px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-details {
+      display: none;
+      padding: 10px 14px 12px 14px;
+      border-top: 1px solid var(--line-subtle);
+      background: rgba(0, 0, 0, 0.35);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .history-row.expanded .history-details {
+      display: block;
+    }
+
+    /* Right information panel */
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--line-default);
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      min-height: 0;
+      overflow: hidden;
+      z-index: 25;
+    }
+
+    .workspace.inspector-collapsed .inspector {
+      border-left-width: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .inspector-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--line-default);
+      background: rgba(255, 255, 255, 0.02);
+      flex-shrink: 0;
+    }
+
+    .inspector-tab {
+      flex: 1;
+      height: 38px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: color 120ms var(--ease), border-color 120ms var(--ease), background-color 120ms var(--ease);
+    }
+
+    .inspector-tab:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .inspector-tab.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--text-primary);
+    }
+
+    .inspector-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .insp-kind {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .insp-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .insp-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--line-subtle);
+    }
+
+    .kv-row {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line-subtle);
+      align-items: start;
+    }
+
+    .kv-key {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .kv-val {
+      font-size: 12px;
+      color: var(--text-primary);
+      word-break: break-word;
+      line-height: 1.45;
+    }
+
+    .kv-val.mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .kv-val.muted {
+      color: var(--text-muted);
+    }
+
+    .sublist {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line-subtle);
+    }
+
+    .sublist-item {
+      width: 100%;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      font-size: 12px;
+      transition: background-color 110ms var(--ease);
+    }
+
+    .sublist-item:last-child {
+      border-bottom: none;
+    }
+
+    .sublist-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .sublist-item-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-primary);
+    }
+
+    .mini-map-box {
+      border: 1px solid var(--line-default);
+      background: var(--bg-obsidian);
+      height: 280px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mini-map-preview {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+      background-size: 24px 24px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      padding: 8px 12px;
+      border: 1px solid var(--line-strong);
+      background: rgba(10, 10, 12, 0.96);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes pulseBorder {
+      0% { border-color: rgba(255, 255, 255, 0.85); }
+      100% { border-color: var(--line-default); }
+    }
+
+    .pulse-update {
+      animation: pulseBorder 600ms var(--ease);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    /* Responsive layout */
+    @media (max-width: 1380px) {
+      :root {
+        --nav-w: 204px;
+        --inspector-w: 328px;
+      }
+      .metrics-strip {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .metric-value {
+        font-size: 22px;
+      }
+    }
+
+    @media (max-width: 1140px) {
+      .overview-grid {
+        grid-template-columns: 1fr;
+      }
+      .metrics-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .metric-cell {
+        border-bottom: 1px solid var(--line-subtle);
+      }
+      .topbar .hide-md {
+        display: none;
+      }
+      .history-head {
+        grid-template-columns: 120px 1fr;
+        gap: 4px 10px;
+      }
+      .history-head .history-type {
+        grid-column: 1 / 2;
+      }
+      .history-head .history-msg {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .workspace.nav-collapsed,
+      .workspace.inspector-collapsed,
+      .workspace.nav-collapsed.inspector-collapsed {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sidebar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 248px;
+        box-shadow: 12px 0 32px rgba(0, 0, 0, 0.7);
+      }
+      .inspector {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: min(360px, 92vw);
+        box-shadow: -12px 0 32px rgba(0, 0, 0, 0.7);
+      }
+      .metrics-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .topbar .hide-sm {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top navigation -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button id="btn-toggle-nav" class="btn btn-ghost btn-icon" type="button" title="Navigatsiya panelini ochish/yopish" aria-label="Navigatsiya panelini ochish/yopish">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
+            <line x1="1.5" y1="3.5" x2="12.5" y2="3.5"></line>
+            <line x1="1.5" y1="7" x2="12.5" y2="7"></line>
+            <line x1="1.5" y1="10.5" x2="12.5" y2="10.5"></line>
+          </svg>
+        </button>
+
+        <div class="brand-lockup">
+          <svg class="brand-mark" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="15" height="15" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.85"></rect>
+            <rect x="5" y="5" width="8" height="8" stroke="currentColor" stroke-width="1" stroke-opacity="0.45"></rect>
+            <line x1="9" y1="1.5" x2="9" y2="5" stroke="currentColor" stroke-width="1"></line>
+            <line x1="9" y1="13" x2="9" y2="16.5" stroke="currentColor" stroke-width="1"></line>
+            <line x1="1.5" y1="9" x2="5" y2="9" stroke="currentColor" stroke-width="1"></line>
+            <line x1="13" y1="9" x2="16.5" y2="9" stroke="currentColor" stroke-width="1"></line>
+            <rect x="7.5" y="7.5" width="3" height="3" fill="currentColor"></rect>
+          </svg>
+          <span class="brand-title">KEQING / PROJECT CONTROL</span>
+        </div>
+
+        <span class="topbar-sep hide-sm" aria-hidden="true"></span>
+
+        <div class="conn-readout" aria-live="polite">
+          <span id="conn-glyph" class="conn-glyph connecting"></span>
+          <span id="conn-label">ULANMOQDA</span>
+        </div>
+
+        <div class="meta-pair hide-md">
+          <span class="meta-label">Backend</span>
+          <span id="top-backend-status" class="meta-value muted">—</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="meta-pair hide-md">
+          <span class="meta-label">Yangilandi</span>
+          <span id="top-last-updated" class="meta-value muted">Hech qachon</span>
+        </div>
+
+        <span class="topbar-sep hide-md" aria-hidden="true"></span>
+
+        <div class="meta-pair hide-sm">
+          <span class="meta-label">Tasdiqlangan</span>
+          <span id="top-verified-pct" class="meta-value strong">—</span>
+        </div>
+
+        <button id="btn-refresh" class="btn" type="button" title="Mahalliy serverdan ma'lumotlarni yangilash">
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M12 7a5 5 0 1 1-1.46-3.54"></path>
+            <polyline points="12 1.5 12 4.5 9 4.5"></polyline>
+          </svg>
+          <span>Yangilash</span>
+        </button>
+
+        <button id="btn-toggle-inspector" class="btn btn-ghost btn-icon" type="button" title="Inspektor panelini ochish/yopish" aria-label="Inspektor panelini ochish/yopish">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
+            <rect x="1.5" y="2" width="11" height="10"></rect>
+            <line x1="8.5" y1="2" x2="8.5" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Workspace -->
+    <div id="workspace" class="workspace">
+      <!-- Left navigation panel -->
+      <aside class="sidebar" aria-label="Asosiy navigatsiya">
+        <div class="sidebar-search">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <circle cx="6" cy="6" r="4"></circle>
+              <line x1="9" y1="9" x2="12.5" y2="12.5"></line>
+            </svg>
+            <input id="global-search" class="search-input" type="search" placeholder="Fayl, simvol, vazifa qidirish (/)" autocomplete="off" spellcheck="false" aria-label="Loyiha tugunlarini qidirish" />
+            <button id="search-clear" class="search-clear" type="button" title="Qidiruvni tozalash" aria-label="Qidiruvni tozalash">&times;</button>
+          </div>
+          <div id="search-results" class="search-results" role="listbox" aria-label="Qidiruv natijalari"></div>
+        </div>
+
+        <nav class="nav-list" id="nav-list">
+          <button class="nav-item active" type="button" data-view="overview">
+            <span>Umumiy ko'rinish</span>
+            <span class="nav-count" id="nav-count-overview">—</span>
+          </button>
+          <button class="nav-item" type="button" data-view="map">
+            <span>Loyiha xaritasi</span>
+            <span class="nav-count" id="nav-count-map">—</span>
+          </button>
+          <button class="nav-item" type="button" data-view="phases">
+            <span>Bosqichlar</span>
+            <span class="nav-count" id="nav-count-phases">—</span>
+          </button>
+          <button class="nav-item" type="button" data-view="modules">
+            <span>Modullar</span>
+            <span class="nav-count" id="nav-count-modules">—</span>
+          </button>
+          <button class="nav-item" type="button" data-view="files">
+            <span>Fayllar</span>
+            <span class="nav-count" id="nav-count-files">—</span>
+          </button>
+          <button class="nav-item" type="button" data-view="tests">
+            <span>Testlar</span>
+            <span class="nav-count" id="nav-count-tests">—</span>
+          </button>
+          <button class="nav-item" type="button" data-view="blockers">
+            <span>Bloklovchilar</span>
+            <span class="nav-count" id="nav-count-blockers">—</span>
+          </button>
+          <button class="nav-item" type="button" data-view="history">
+            <span>Ish tarixi</span>
+            <span class="nav-count" id="nav-count-history">—</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="meta-label">Mahalliy Manzil</div>
+          <div id="sidebar-endpoint" class="endpoint-line">cloud endpoint</div>
+          <div id="sidebar-stream-info" class="endpoint-line" style="color: var(--text-muted);">Oqim: kutilmoqda</div>
+          <div class="legend-grid" aria-label="Holat izohi">
+            <div class="legend-item"><span class="st-glyph verified"></span><span>Tasdiqlangan</span></div>
+            <div class="legend-item"><span class="st-glyph tested"></span><span>Sinovdan o'tgan</span></div>
+            <div class="legend-item"><span class="st-glyph implemented"></span><span>Bajarilgan</span></div>
+            <div class="legend-item"><span class="st-glyph in_progress"></span><span>Jarayonda</span></div>
+            <div class="legend-item"><span class="st-glyph pending"></span><span>Kutilmoqda</span></div>
+            <div class="legend-item"><span class="st-glyph blocked"></span><span>Bloklangan</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main viewport -->
+      <main class="main-viewport">
+        <!-- Offline / Stale banner -->
+        <div id="state-banner" class="state-banner" role="status" aria-live="polite">
+          <div class="state-banner-text">
+            <strong id="banner-tag">OFLAYN</strong>
+            <span id="banner-message">Mahalliy progress serveriga ulanib bo'lmadi.</span>
+            <span id="banner-meta" class="mono" style="color: var(--text-secondary);"></span>
+          </div>
+          <button id="banner-retry" class="btn btn-sm" type="button">Qayta urinish</button>
+        </div>
+
+        <!-- VIEW: OVERVIEW -->
+        <section id="view-overview" class="view-pane active" aria-label="Umumiy ko'rinish">
+          <div class="pane-inner">
+            <!-- Overall Progress Metrics -->
+            <div class="metrics-strip" id="overview-metrics">
+              <div class="metric-cell">
+                <span class="metric-label">Jami bajarilgan</span>
+                <span class="metric-value empty" id="m-implemented">—</span>
+                <span class="metric-detail" id="m-implemented-detail">Ma'lumot yo'q</span>
+                <div class="metric-bar"><div class="metric-bar-fill hatched" id="m-implemented-bar"></div></div>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-label">Jami sinovdan o'tgan</span>
+                <span class="metric-value empty" id="m-tested">—</span>
+                <span class="metric-detail" id="m-tested-detail">Ma'lumot yo'q</span>
+                <div class="metric-bar"><div class="metric-bar-fill hatched" id="m-tested-bar"></div></div>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-label">Jami tasdiqlangan</span>
+                <span class="metric-value empty" id="m-verified">—</span>
+                <span class="metric-detail" id="m-verified-detail">Ma'lumot yo'q</span>
+                <div class="metric-bar"><div class="metric-bar-fill" id="m-verified-bar"></div></div>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-label">Qolgan vazifalar</span>
+                <span class="metric-value empty" id="m-remaining">—</span>
+                <span class="metric-detail" id="m-remaining-detail">Ma'lumot yo'q</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-label">Bloklangan vazifalar</span>
+                <span class="metric-value empty" id="m-blocked">—</span>
+                <span class="metric-detail" id="m-blocked-detail">Ma'lumot yo'q</span>
+              </div>
+            </div>
+
+            <!-- Current Work Location + Quick Map Access -->
+            <div class="overview-grid">
+              <div class="panel" id="overview-focus-panel">
+                <div class="panel-header">
+                  <span class="panel-title">Joriy ish joylashuvi</span>
+                  <div style="display:flex;gap:6px;">
+                    <button id="btn-focus-copy" class="btn btn-sm" type="button" disabled>Yo'lni nusxalash</button>
+                    <button id="btn-focus-map" class="btn btn-sm btn-primary" type="button" disabled>Xaritada ko'rish</button>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div id="overview-focus-body" class="location-block"></div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <span class="panel-title">Loyiha tuzilmasi</span>
+                  <button id="btn-open-map" class="btn btn-sm" type="button">To'liq xarita</button>
+                </div>
+                <div class="panel-body" style="display:flex;flex-direction:column;gap:14px;">
+                  <div id="overview-hierarchy-stats" class="kv-list" style="border-top:none;"></div>
+                  <div class="mini-map-box">
+                    <div id="overview-mini-map" class="mini-map-preview">
+                      <span class="mono" style="font-size:11px;color:var(--text-muted);">Mahalliy serverdan xarita kutilmoqda</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase Progress Timeline -->
+            <div>
+              <div class="section-head" style="margin-bottom:12px;">
+                <span class="section-title">Rivojlanish jarayoni jadvali</span>
+                <span class="section-sub" id="timeline-summary">Bosqichlar yuklanmagan</span>
+              </div>
+              <div id="overview-timeline"></div>
+            </div>
+
+            <!-- Recent Work History -->
+            <div>
+              <div class="section-head" style="margin-bottom:12px;">
+                <span class="section-title">So'nggi ish tarixi</span>
+                <button class="btn btn-sm btn-ghost" type="button" data-jump-view="history">Barchasini ko'rish</button>
+              </div>
+              <div id="overview-history"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PROJECT MAP -->
+        <section id="view-map" class="view-pane map-pane" aria-label="Ierarxik loyiha xaritasi">
+          <div class="map-toolbar">
+            <nav id="map-breadcrumbs" class="breadcrumbs" aria-label="Loyiha xaritasi yo'li"></nav>
+            <div class="map-controls">
+              <div class="segmented" role="group" aria-label="Xarita ko'rinish rejimi">
+                <button id="btn-mode-overview" type="button" class="active">Umumiy</button>
+                <button id="btn-mode-detailed" type="button">Batafsil</button>
+              </div>
+              <button id="btn-zoom-out" class="btn btn-sm btn-icon" type="button" title="Kichraytirish (-)" aria-label="Kichraytirish">&minus;</button>
+              <span id="zoom-readout" class="zoom-readout">100%</span>
+              <button id="btn-zoom-in" class="btn btn-sm btn-icon" type="button" title="Kattalashtirish (+)" aria-label="Kattalashtirish">+</button>
+              <button id="btn-map-focus" class="btn btn-sm" type="button" title="Tanlangan tugunga fokus">Fokus</button>
+              <button id="btn-map-fit" class="btn btn-sm" type="button" title="Xaritani ekranga sig'dirish (0)">Sig'dirish</button>
+              <button id="btn-map-reset" class="btn btn-sm" type="button" title="Xaritani tiklash (R)">Tiklash</button>
+            </div>
+          </div>
+
+          <div id="map-stage" class="map-stage" tabindex="0" aria-label="Interaktiv ierarxik dastur xaritasi">
+            <svg id="map-svg" class="map-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Loyiha ierarxiyasi diagrammasi">
+              <defs>
+                <pattern id="hatch-blocked" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"></line>
+                </pattern>
+                <pattern id="hatch-progress" width="8" height="8" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255,255,255,0.08)" stroke-width="1"></line>
+                </pattern>
+              </defs>
+              <g id="map-viewport-group">
+                <g id="map-edges-layer"></g>
+                <g id="map-groups-layer"></g>
+                <g id="map-nodes-layer"></g>
+                <g id="map-overlay-layer"></g>
+              </g>
+            </svg>
+
+            <div id="map-empty-overlay" class="map-empty-overlay">
+              <div class="map-empty-card">
+                <div class="map-empty-title" id="map-empty-title">MAHALLIY PROGRESS SERVERI KUTILMOQDA</div>
+                <div class="map-empty-body" id="map-empty-body">
+                  Hozircha loyiha tugunlari yuklanmagan. Ushbu panel faqat backenddan kelgan real ma'lumotlarni ko'rsatadi va soxta tuzilma yoki foizlar yaratmaydi.
+                </div>
+                <div class="map-empty-meta">
+                  <span id="map-empty-endpoint">Manzil: cloud /api/map</span>
+                  <span id="map-empty-status">Holat: ulanmoqda</span>
+                  <span id="map-empty-updated">Oxirgi muvaffaqiyatli yangilanish: hech qachon</span>
+                </div>
+                <div style="display:flex;gap:8px;padding-top:4px;">
+                  <button id="map-empty-retry" class="btn btn-primary" type="button">Qayta ulanish</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="map-hud-bottom" id="map-hud">
+              <span id="hud-mode">UMUMIY</span>
+              <span id="hud-lod">DARAJA: —</span>
+              <span id="hud-nodes">TUGUNLAR: 0</span>
+              <span>G'ILDIRAK: MASSHTAB · SURISH: HARAKAT · 2×BOSISH: OCHISH</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PHASES -->
+        <section id="view-phases" class="view-pane" aria-label="Rivojlanish bosqichlari">
+          <div class="pane-inner">
+            <div class="section-head">
+              <span class="section-title">Rivojlanish bosqichlari</span>
+              <span class="section-sub" id="phases-summary">0 bosqich</span>
+            </div>
+            <div id="phases-timeline"></div>
+            <div id="phases-table-container"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: MODULES -->
+        <section id="view-modules" class="view-pane" aria-label="Modullar">
+          <div class="pane-inner">
+            <div class="section-head">
+              <span class="section-title">Modullar</span>
+              <span class="section-sub" id="modules-summary">0 modul</span>
+            </div>
+            <div id="modules-table-container"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: FILES -->
+        <section id="view-files" class="view-pane" aria-label="Fayllar">
+          <div class="pane-inner">
+            <div class="section-head">
+              <span class="section-title">Fayllar</span>
+              <span class="section-sub" id="files-summary">0 fayl</span>
+            </div>
+            <div class="filter-bar">
+              <div class="search-wrap" style="width:280px;max-width:100%;">
+                <svg class="search-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <circle cx="6" cy="6" r="4"></circle>
+                  <line x1="9" y1="9" x2="12.5" y2="12.5"></line>
+                </svg>
+                <input id="files-filter" class="search-input" type="search" placeholder="Fayl yo'lini filtrlash..." autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="segmented" id="files-status-filter" role="group" aria-label="Fayllarni holat bo'yicha filtrlash">
+                <button type="button" data-status="all" class="active">Hammasi</button>
+                <button type="button" data-status="in_progress">Faol</button>
+                <button type="button" data-status="verified">Tasdiqlangan</button>
+                <button type="button" data-status="blocked">Bloklangan</button>
+              </div>
+            </div>
+            <div id="files-table-container"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: TESTS -->
+        <section id="view-tests" class="view-pane" aria-label="Testlar">
+          <div class="pane-inner">
+            <div class="section-head">
+              <span class="section-title">Testlar va tasdiqlash dalillari</span>
+              <span class="section-sub" id="tests-summary">0 yozuv</span>
+            </div>
+            <div id="tests-container"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: BLOCKERS -->
+        <section id="view-blockers" class="view-pane" aria-label="Bloklovchilar">
+          <div class="pane-inner">
+            <div class="section-head">
+              <span class="section-title">Bloklovchilar</span>
+              <span class="section-sub" id="blockers-summary">0 bloklovchi</span>
+            </div>
+            <div id="blockers-container"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: WORK HISTORY -->
+        <section id="view-history" class="view-pane" aria-label="Ish tarixi">
+          <div class="pane-inner">
+            <div class="section-head">
+              <span class="section-title">Ish tarixi</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="section-sub" id="history-summary">0 hodisa</span>
+                <button id="btn-history-order" class="btn btn-sm" type="button">Avval yangilari</button>
+              </div>
+            </div>
+            <div id="history-filter-bar" class="filter-bar">
+              <div class="segmented" id="history-type-filter" role="group" aria-label="Hodisalarni tur bo'yicha filtrlash">
+                <button type="button" data-type="all" class="active">Hammasi</button>
+                <button type="button" data-type="phase">Bosqich</button>
+                <button type="button" data-type="file">Fayl</button>
+                <button type="button" data-type="task">Vazifa</button>
+                <button type="button" data-type="test">Test</button>
+                <button type="button" data-type="blocker">Bloklovchi</button>
+              </div>
+            </div>
+            <div id="history-container"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Right information panel -->
+      <aside class="inspector" aria-label="Tanlangan tugun ma'lumotlari">
+        <div class="inspector-tabs" role="tablist">
+          <button id="tab-inspector" class="inspector-tab active" type="button" role="tab" aria-selected="true">Inspektor</button>
+          <button id="tab-location" class="inspector-tab" type="button" role="tab" aria-selected="false">Ish joylashuvi</button>
+        </div>
+        <div id="inspector-body" class="inspector-body"></div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+  (() => {
+    "use strict";
+
+    /* ------------------------------------------------------------------
+       CONFIGURATION & LOCAL SECURITY GUARD
+       Only connects to the local progress server (read-only GET / SSE).
+    ------------------------------------------------------------------ */
+    function resolveBaseUrl() {
+      try {
+        const loc = window.location;
+        if (loc && (loc.protocol === "http:" || loc.protocol === "https:")) {
+          return loc.origin;
+        }
+      } catch (_) {}
+      return "http://127.0.0.1:8766";
+    }
+
+    const API_BASE = resolveBaseUrl();
+    const POLL_INTERVAL_MS = 4000;
+    const BACKOFF_STEPS_MS = [2000, 4000, 8000, 15000, 30000];
+    const MAX_TREE_DEPTH = 8;
+    const MAX_NODES = 1200;
+    const MAX_LOGS = 400;
+
+    /* ------------------------------------------------------------------
+       APPLICATION STATE (in-memory session snapshot only; no fabrication)
+    ------------------------------------------------------------------ */
+    const state = {
+      view: "overview",
+      inspectorTab: "inspector",
+      navCollapsed: false,
+      inspectorCollapsed: false,
+
+      // Connection
+      connMode: "connecting", // connecting | live | polling | offline
+      backendStatus: null,
+      backendMeta: null,
+      lastSuccessAt: null,
+      lastError: null,
+      retryAttempt: 0,
+      hasData: false,
+      isStale: false,
+      refreshInFlight: false,
+
+      // Normalized data slices (populated strictly from backend)
+      progress: null,     // { summary, phases }
+      mapRoot: null,      // hierarchical project tree node
+      nodesById: new Map(),
+      parentById: new Map(),
+      allNodes: [],
+      testsList: [],
+      blockersList: [],
+      focus: null,        // current work location object
+      logs: [],           // chronological work history records
+
+      // UI selections & filters
+      selectedNodeId: null,
+      mapMode: "overview", // overview | detailed
+      expandedIds: new Set(),
+      historyNewestFirst: true,
+      historyTypeFilter: "all",
+      fileFilterText: "",
+      fileStatusFilter: "all",
+
+      // Map camera
+      cam: { x: 0, y: 0, scale: 1 },
+      camTarget: null,
+      camAnimId: null,
+      layout: { nodes: [], edges: [], groups: [], bounds: null },
+
+      // Timers & streams
+      eventSource: null,
+      pollTimer: null,
+      retryTimer: null,
+      sseRetryTimer: null,
+      sseActive: false
+    };
+
+    /* ------------------------------------------------------------------
+       SAFE DOM & TYPE HELPERS (zero innerHTML for untrusted data)
+    ------------------------------------------------------------------ */
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const SAFE_SVG_ATTRS = new Set([
+      "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r",
+      "width", "height", "rx", "ry", "d", "points",
+      "fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity",
+      "stroke-dasharray", "stroke-linecap", "stroke-linejoin",
+      "font-family", "font-size", "font-weight", "letter-spacing",
+      "text-anchor", "dominant-baseline", "transform", "opacity",
+      "class", "id", "data-node-id", "clip-path", "style", "aria-label"
+    ]);
+
+    function isObj(v) {
+      return v !== null && typeof v === "object" && !Array.isArray(v);
+    }
+
+    function str(v, fallback = null) {
+      if (typeof v === "string") {
+        const trimmed = v.trim();
+        return trimmed.length > 0 ? trimmed : fallback;
+      }
+      if (typeof v === "number" && Number.isFinite(v)) return String(v);
+      return fallback;
+    }
+
+    function num(v, fallback = null) {
+      if (typeof v === "number" && Number.isFinite(v)) return v;
+      if (typeof v === "string" && v.trim() !== "") {
+        const n = Number(v);
+        if (Number.isFinite(n)) return n;
+      }
+      return fallback;
+    }
+
+    function bool(v, fallback = null) {
+      if (typeof v === "boolean") return v;
+      return fallback;
+    }
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function clearEl(node) {
+      while (node && node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function el(tag, attrs, ...children) {
+      const node = document.createElement(tag);
+      if (isObj(attrs)) {
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v === null || v === undefined || v === false) continue;
+          if (k === "class") node.className = String(v);
+          else if (k === "text") node.textContent = String(v);
+          else if (k === "disabled") node.disabled = Boolean(v);
+          else if (k.startsWith("on") && typeof v === "function") {
+            node.addEventListener(k.slice(2).toLowerCase(), v);
+          } else if (k === "style" && isObj(v)) {
+            for (const [sk, sv] of Object.entries(v)) {
+              if (sv !== null && sv !== undefined) node.style[sk] = String(sv);
+            }
+          } else if (k === "style" && typeof v === "string") {
+            node.setAttribute("style", v);
+          } else if (k.startsWith("data-") || k.startsWith("aria-") || ["type", "title", "role", "id", "tabindex", "colspan", "href"].includes(k)) {
+            if (k === "href") continue; // dashboard is read-only; no dynamic external links
+            node.setAttribute(k, String(v));
+          }
+        }
+      }
+      for (const ch of children.flat()) {
+        if (ch === null || ch === undefined || ch === false) continue;
+        if (typeof ch === "string" || typeof ch === "number") {
+          node.appendChild(document.createTextNode(String(ch)));
+        } else if (ch instanceof Node) {
+          node.appendChild(ch);
+        }
+      }
+      return node;
+    }
+
+    function svgEl(tag, attrs, ...children) {
+      const node = document.createElementNS(SVG_NS, tag);
+      if (isObj(attrs)) {
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v === null || v === undefined) continue;
+          if (SAFE_SVG_ATTRS.has(k)) {
+            node.setAttribute(k, String(v));
+          }
+        }
+      }
+      for (const ch of children.flat()) {
+        if (ch === null || ch === undefined || ch === false) continue;
+        if (typeof ch === "string" || typeof ch === "number") {
+          node.appendChild(document.createTextNode(String(ch)));
+        } else if (ch instanceof Node) {
+          node.appendChild(ch);
+        }
+      }
+      return node;
+    }
+
+    function truncateText(text, maxLen) {
+      const s = str(text, "") || "";
+      if (s.length <= maxLen) return s;
+      return s.slice(0, Math.max(1, maxLen - 1)) + "…";
+    }
+
+    function safeJsonPreview(obj) {
+      if (obj === null || obj === undefined) return "";
+      if (typeof obj === "string") return obj;
+      try {
+        return JSON.stringify(obj, null, 2);
+      } catch (_) {
+        return String(obj);
+      }
+    }
+
+    function normalizeStatus(raw, extra) {
+      const s = (str(raw, "") || "").toLowerCase().replace(/[\s-]+/g, "_");
+      if (isObj(extra)) {
+        if (extra.blocked === true || str(extra.blocker)) {
+          if (s.includes("block") || !s || s === "in_progress" || s === "pending") return "blocked";
+        }
+      }
+      if (s === "verified" || s === "passed_verified" || s === "done_verified") return "verified";
+      if (s === "tested" || s === "test_passed" || s === "passed" || s === "tests_passed") return "tested";
+      if (s === "implemented" || s === "complete" || s === "completed" || s === "done" || s === "ready") return "implemented";
+      if (s === "in_progress" || s === "active" || s === "working" || s === "running" || s === "started" || s === "partial") return "in_progress";
+      if (s === "blocked" || s === "on_hold" || s === "halted" || s === "stuck") return "blocked";
+      if (s === "failed" || s === "error" || s === "test_failed") return "failed";
+      if (s === "pending" || s === "todo" || s === "not_started" || s === "queued" || s === "planned" || s === "open") return "pending";
+      return s || "unknown";
+    }
+
+    function statusDisplayLabel(st) {
+      const map = {
+        verified: "TASDIQLANGAN",
+        tested: "SINOVDAN O'TGAN",
+        implemented: "BAJARILGAN",
+        completed: "YAKUNLANGAN",
+        in_progress: "JARAYONDA",
+        blocked: "BLOKLANGAN",
+        failed: "XATO",
+        pending: "KUTILMOQDA",
+        unknown: "XABAR BERILMAGAN"
+      };
+      return map[st] || st.replace(/_/g, " ").toUpperCase();
+    }
+
+    function kindDisplayLabel(kind) {
+      const map = {
+        project: "LOYIHA",
+        phase: "BOSQICH",
+        module: "MODUL",
+        file: "FAYL",
+        class: "KLASS",
+        function: "FUNKSIYA",
+        method: "METOD",
+        symbol: "SIMVOL",
+        task: "VAZIFA",
+        test: "TEST"
+      };
+      return map[(kind || "").toLowerCase()] || (kind || "").toUpperCase();
+    }
+
+    function statusGlyph(st) {
+      const known = ["verified", "tested", "implemented", "completed", "in_progress", "blocked", "failed", "pending"];
+      const cls = known.includes(st) ? st : "unknown";
+      return el("span", { class: "st-glyph " + cls, "aria-hidden": "true" });
+    }
+
+    function statusBadge(st) {
+      const muted = st === "pending" || st === "unknown";
+      return el("span", { class: "st-label" + (muted ? " muted" : "") }, statusGlyph(st), el("span", { text: statusDisplayLabel(st) }));
+    }
+
+    function formatPct(val) {
+      const n = num(val, null);
+      if (n === null) return "—";
+      const pct = n >= 0 && n <= 1 && !Number.isInteger(n) ? n * 100 : n;
+      const clamped = clamp(pct, 0, 100);
+      return clamped.toFixed(clamped % 1 === 0 ? 0 : 1) + "%";
+    }
+
+    function pctNumber(val) {
+      const n = num(val, null);
+      if (n === null) return null;
+      const pct = n >= 0 && n <= 1 && !Number.isInteger(n) ? n * 100 : n;
+      return clamp(pct, 0, 100);
+    }
+
+    function formatTime(raw) {
+      if (!raw) return "Hech qachon";
+      const d = raw instanceof Date ? raw : new Date(raw);
+      if (Number.isNaN(d.getTime())) return str(raw, "Noma'lum");
+      const pad = (x) => String(x).padStart(2, "0");
+      return (
+        d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+        " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds())
+      );
+    }
+
+    function formatClock(raw) {
+      if (!raw) return "—";
+      const d = raw instanceof Date ? raw : new Date(raw);
+      if (Number.isNaN(d.getTime())) return str(raw, "—");
+      const pad = (x) => String(x).padStart(2, "0");
+      return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    }
+
+    function formatLines(rawObj) {
+      if (!rawObj) return null;
+      if (typeof rawObj === "string") {
+        const s = rawObj.trim();
+        return s.length ? s : null;
+      }
+      if (isObj(rawObj)) {
+        const direct = str(rawObj.lines || rawObj.line_range || rawObj.range);
+        if (direct) return direct;
+        const start = num(rawObj.line_start ?? rawObj.start_line ?? rawObj.from_line ?? rawObj.start);
+        const end = num(rawObj.line_end ?? rawObj.end_line ?? rawObj.to_line ?? rawObj.end);
+        if (start !== null && end !== null) return start === end ? String(start) : start + "–" + end;
+        if (start !== null) return String(start);
+        if (Array.isArray(rawObj.line_range) && rawObj.line_range.length >= 2) {
+          return String(rawObj.line_range[0]) + "–" + String(rawObj.line_range[1]);
+        }
+      }
+      if (Array.isArray(rawObj) && rawObj.length >= 2) {
+        const s = num(rawObj[0]), e = num(rawObj[1]);
+        if (s !== null && e !== null) return s === e ? String(s) : s + "–" + e;
+      }
+      return null;
+    }
+
+    function formatBlocker(raw) {
+      if (!raw) return null;
+      if (typeof raw === "string") return raw.trim() || null;
+      if (isObj(raw)) {
+        return str(raw.message || raw.reason || raw.description || raw.title || raw.summary || raw.id);
+      }
+      if (Array.isArray(raw) && raw.length > 0) {
+        const first = formatBlocker(raw[0]);
+        return raw.length > 1 && first ? first + " (+" + (raw.length - 1) + ")" : first;
+      }
+      return null;
+    }
+
+    function copyText(text, label) {
+      const val = str(text);
+      if (!val) return;
+      const done = () => showToast((label || "Nusxalandi") + ": " + truncateText(val, 42));
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(val).then(done).catch(() => fallbackCopy(val, done));
+      } else {
+        fallbackCopy(val, done);
+      }
+    }
+
+    function fallbackCopy(val, done) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = val;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        done();
+      } catch (_) {
+        showToast("Ushbu brauzerda nusxalash imkonsiz");
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const elToast = document.getElementById("toast");
+      elToast.textContent = String(msg);
+      elToast.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => elToast.classList.remove("visible"), 2200);
+    }
+
+    function flashEl(id) {
+      const node = document.getElementById(id);
+      if (!node) return;
+      node.classList.remove("pulse-update");
+      void node.offsetWidth;
+      node.classList.add("pulse-update");
+    }
+
+    /* ------------------------------------------------------------------
+       DEFENSIVE NORMALIZERS
+       Validates backend payloads without fabricating missing values.
+    ------------------------------------------------------------------ */
+    function normalizeHealth(data) {
+      if (typeof data === "string") return { status: data, raw: { status: data } };
+      if (!isObj(data)) return null;
+      const status = str(data.status || data.state || (data.ok === true ? "ok" : data.ok === false ? "degraded" : null), "ok");
+      return { status, raw: data };
+    }
+
+    function computeWeightedPctFromTasks(tasks, predicate) {
+      if (!Array.isArray(tasks) || tasks.length === 0) return null;
+      let totalWeight = 0;
+      let matchedWeight = 0;
+      let anyValid = false;
+      for (const t of tasks) {
+        if (!isObj(t)) continue;
+        anyValid = true;
+        const w = Math.max(0.001, num(t.weight, 1));
+        totalWeight += w;
+        if (predicate(t)) matchedWeight += w;
+      }
+      if (!anyValid || totalWeight <= 0) return null;
+      return (matchedWeight / totalWeight) * 100;
+    }
+
+    function normalizeProgress(data) {
+      if (!isObj(data)) return null;
+      const srcSummary = isObj(data.summary) ? data.summary : isObj(data.overall) ? data.overall : isObj(data.metrics) ? data.metrics : isObj(data.totals) ? data.totals : data;
+      const rawPhases = Array.isArray(data.phases) ? data.phases : [];
+
+      const phases = rawPhases
+        .filter(isObj)
+        .map((p, idx) => {
+          const pNumber = str(p.number ?? p.phase_number ?? p.code ?? p.index, String(idx + 1).padStart(2, "0"));
+          const pTasks = Array.isArray(p.tasks) ? p.tasks.filter(isObj) : [];
+          const totalTasks = num(p.total_tasks ?? p.total ?? p.task_count, pTasks.length > 0 ? pTasks.length : null);
+          const completedTasks = num(
+            p.completed_tasks ?? p.completed ?? p.implemented_tasks ?? p.implemented_count,
+            pTasks.length > 0
+              ? pTasks.filter((t) => ["implemented", "completed", "tested", "verified"].includes(normalizeStatus(t.status, t))).length
+              : null
+          );
+          const testedTasks = num(
+            p.tested_tasks ?? p.tested_count,
+            pTasks.length > 0
+              ? pTasks.filter((t) => ["tested", "verified"].includes(normalizeStatus(t.status, t))).length
+              : null
+          );
+          const verifiedTasks = num(
+            p.verified_tasks ?? p.verified_count ?? p.verified,
+            pTasks.length > 0
+              ? pTasks.filter((t) => normalizeStatus(t.status, t) === "verified" || t.verified === true).length
+              : null
+          );
+          const blockedTasks = num(
+            p.blocked_tasks ?? p.blocked_count,
+            pTasks.length > 0
+              ? pTasks.filter((t) => normalizeStatus(t.status, t) === "blocked").length
+              : null
+          );
+
+          // Progress strictly from backend field or actual task weights (never file count)
+          let progressPct = pctNumber(p.progress ?? p.progress_pct ?? p.percent ?? p.weighted_progress ?? p.completion_pct);
+          if (progressPct === null && pTasks.length > 0) {
+            progressPct = computeWeightedPctFromTasks(pTasks, (t) => {
+              const st = normalizeStatus(t.status, t);
+              return st === "verified" || st === "tested" || st === "implemented" || st === "completed";
+            });
+          } else if (progressPct === null && totalTasks !== null && totalTasks > 0 && completedTasks !== null) {
+            progressPct = (completedTasks / totalTasks) * 100;
+          }
+
+          return {
+            id: str(p.id, "phase-" + pNumber),
+            number: pNumber,
+            name: str(p.name || p.title, "Unnamed phase"),
+            status: normalizeStatus(p.status || p.state, p),
+            progressPct,
+            weight: num(p.weight, null),
+            completedTasks,
+            testedTasks,
+            verifiedTasks,
+            totalTasks,
+            blockedTasks,
+            blocker: formatBlocker(p.blocker || p.blockers),
+            updatedAt: str(p.updated_at || p.last_updated),
+            startedAt: str(p.started_at),
+            verifiedAt: str(p.verified_at),
+            raw: p
+          };
+        });
+
+      const summary = {
+        projectName: str(data.project_name || data.project || data.name || srcSummary.project_name),
+        implementedPct: pctNumber(srcSummary.overall_implemented ?? srcSummary.implemented_pct ?? srcSummary.implemented_percent ?? srcSummary.implemented),
+        testedPct: pctNumber(srcSummary.overall_tested ?? srcSummary.tested_pct ?? srcSummary.tested_percent ?? srcSummary.tested),
+        verifiedPct: pctNumber(srcSummary.overall_verified ?? srcSummary.verified_pct ?? srcSummary.verified_percent ?? srcSummary.verified),
+        totalTasks: num(srcSummary.total_tasks ?? srcSummary.tasks_total ?? srcSummary.total),
+        implementedTasks: num(srcSummary.implemented_tasks ?? srcSummary.completed_tasks ?? srcSummary.completed),
+        testedTasks: num(srcSummary.tested_tasks),
+        verifiedTasks: num(srcSummary.verified_tasks),
+        remainingTasks: num(srcSummary.remaining_tasks ?? srcSummary.tasks_remaining ?? srcSummary.remaining),
+        blockedTasks: num(srcSummary.blocked_tasks ?? srcSummary.tasks_blocked ?? srcSummary.blocked),
+        updatedAt: str(data.updated_at || data.last_updated || data.timestamp || srcSummary.updated_at)
+      };
+
+      // If summary percentages are missing but we have raw weighted phase tasks, compute honestly
+      if (summary.totalTasks === null && phases.length > 0 && phases.every((p) => p.totalTasks !== null)) {
+        summary.totalTasks = phases.reduce((a, p) => a + p.totalTasks, 0);
+      }
+      if (summary.implementedTasks === null && phases.length > 0 && phases.some((p) => p.completedTasks !== null)) {
+        summary.implementedTasks = phases.reduce((a, p) => a + (p.completedTasks || 0), 0);
+      }
+      if (summary.verifiedTasks === null && phases.length > 0 && phases.some((p) => p.verifiedTasks !== null)) {
+        summary.verifiedTasks = phases.reduce((a, p) => a + (p.verifiedTasks || 0), 0);
+      }
+      if (summary.blockedTasks === null && phases.length > 0 && phases.some((p) => p.blockedTasks !== null)) {
+        summary.blockedTasks = phases.reduce((a, p) => a + (p.blockedTasks || 0), 0);
+      }
+      if (summary.remainingTasks === null && summary.totalTasks !== null && summary.verifiedTasks !== null) {
+        summary.remainingTasks = Math.max(0, summary.totalTasks - summary.verifiedTasks);
+      }
+
+      return { summary, phases, raw: data };
+    }
+
+    function normalizeNodeKind(raw, fallback) {
+      const s = (str(raw, "") || "").toLowerCase();
+      if (s === "project" || s === "root") return "project";
+      if (s === "phase") return "phase";
+      if (s === "module" || s === "package" || s === "service") return "module";
+      if (s === "file" || s === "source") return "file";
+      if (s === "class" || s === "function" || s === "method" || s === "symbol") return s;
+      if (s === "task" || s === "subtask") return "task";
+      if (s === "test") return "test";
+      return fallback || "module";
+    }
+
+    function normalizeMap(data) {
+      if (!isObj(data)) return null;
+
+      let nodeCount = 0;
+      const nodesById = new Map();
+      const parentById = new Map();
+      const allNodes = [];
+      const seenIds = new Set();
+
+      function uniqueId(base) {
+        const clean = str(base, "node-" + (nodeCount + 1));
+        if (!seenIds.has(clean)) {
+          seenIds.add(clean);
+          return clean;
+        }
+        let i = 2;
+        while (seenIds.has(clean + "_" + i)) i++;
+        const next = clean + "_" + i;
+        seenIds.add(next);
+        return next;
+      }
+
+      function buildNode(raw, kindHint, depth, parentId, visitedObj) {
+        if (!isObj(raw) || depth > MAX_TREE_DEPTH || nodeCount >= MAX_NODES) return null;
+        if (visitedObj.has(raw)) return null;
+        visitedObj.add(raw);
+        nodeCount++;
+
+        const kind = normalizeNodeKind(raw.kind || raw.type || raw.node_type, kindHint);
+        const id = uniqueId(raw.id || raw.node_id || raw.task_id || raw.path || (kind + "-" + nodeCount));
+        const status = normalizeStatus(raw.status || raw.state || raw.completion_state, raw);
+        const verStateRaw = str(raw.verification_state || raw.verification_status);
+        const isVerified = status === "verified" || (verStateRaw && verStateRaw.toLowerCase() === "verified");
+
+        const node = {
+          id,
+          kind,
+          number: str(raw.number ?? raw.phase_number ?? raw.code),
+          name: str(raw.name || raw.title || raw.label || raw.file_name || raw.symbol || raw.path || raw.id, "Unnamed " + kind),
+          description: str(raw.description || raw.summary || raw.details),
+          status,
+          completionState: str(raw.completion_state || raw.status || raw.state),
+          verificationState: verStateRaw || (isVerified ? "verified" : null),
+          isVerified: Boolean(isVerified),
+          progressPct: pctNumber(raw.progress ?? raw.progress_pct ?? raw.percent ?? raw.weighted_progress),
+          weight: num(raw.weight, null),
+          totalTasks: num(raw.total_tasks ?? raw.task_count, null),
+          completedTasks: num(raw.completed_tasks ?? raw.implemented_tasks, null),
+          verifiedTasks: num(raw.verified_tasks, null),
+          blockedTasks: num(raw.blocked_tasks, null),
+          filePath: str(raw.file_path || raw.path || raw.file),
+          symbol: str(raw.symbol || raw.function || raw.method || raw.class_name),
+          lines: formatLines(raw.lines ?? raw.line_range ?? raw),
+          lastUpdated: str(raw.last_updated || raw.updated_at || raw.timestamp),
+          lastCompleted: str(raw.last_completed || raw.last_completed_operation),
+          nextAction: str(raw.next_action || raw.next_operation),
+          blocker: formatBlocker(raw.blocker || raw.blockers),
+          dependencies: Array.isArray(raw.dependencies || raw.depends_on)
+            ? (raw.dependencies || raw.depends_on).map((d) => (typeof d === "string" ? d : isObj(d) ? str(d.id || d.name) : null)).filter(Boolean)
+            : [],
+          evidence: raw.test_evidence ?? raw.verification_evidence ?? raw.evidence ?? null,
+          tests: Array.isArray(raw.tests) ? raw.tests.filter(isObj) : [],
+          taskId: kind === "task" ? str(raw.task_id || raw.id) : str(raw.task_id),
+          children: [],
+          parentId: parentId || null,
+          depth
+        };
+
+        // Gather children from standard hierarchical keys
+        const childSpecs = [
+          ["children", null],
+          ["phases", "phase"],
+          ["modules", "module"],
+          ["files", "file"],
+          ["symbols", "symbol"],
+          ["classes", "class"],
+          ["functions", "function"],
+          ["tasks", "task"]
+        ];
+        for (const [key, hint] of childSpecs) {
+          if (Array.isArray(raw[key])) {
+            for (const c of raw[key]) {
+              const built = buildNode(c, hint, depth + 1, node.id, visitedObj);
+              if (built) node.children.push(built);
+            }
+          }
+        }
+
+        nodesById.set(node.id, node);
+        if (parentId) parentById.set(node.id, parentId);
+        allNodes.push(node);
+        return node;
+      }
+
+      const visited = new Set();
+      let root = null;
+
+      if (isObj(data.root)) {
+        root = buildNode(data.root, "project", 0, null, visited);
+      } else if (isObj(data.project)) {
+        root = buildNode(data.project, "project", 0, null, visited);
+      } else if (Array.isArray(data.phases)) {
+        root = buildNode({
+          id: str(data.id, "project-root"),
+          name: str(data.project_name || data.name || data.title, "PROJECT"),
+          kind: "project",
+          status: str(data.status),
+          progress: data.progress ?? data.progress_pct ?? data.overall_verified,
+          phases: data.phases
+        }, "project", 0, null, visited);
+      } else if (Array.isArray(data.nodes)) {
+        // Flat node list + optional edges/parent_id
+        const rawList = data.nodes.filter(isObj).slice(0, MAX_NODES);
+        const rawById = new Map();
+        const childrenIds = new Map();
+        const hasParent = new Set();
+
+        for (const item of rawList) {
+          const rid = str(item.id || item.node_id);
+          if (!rid) continue;
+          rawById.set(rid, item);
+          const pid = str(item.parent_id || item.parent);
+          if (pid && pid !== rid) {
+            if (!childrenIds.has(pid)) childrenIds.set(pid, []);
+            childrenIds.get(pid).push(rid);
+            hasParent.add(rid);
+          }
+        }
+        if (Array.isArray(data.edges || data.links)) {
+          for (const e of (data.edges || data.links)) {
+            if (!isObj(e)) continue;
+            const from = str(e.source || e.from || e.parent);
+            const to = str(e.target || e.to || e.child);
+            if (from && to && from !== to && rawById.has(from) && rawById.has(to)) {
+              if (!childrenIds.has(from)) childrenIds.set(from, []);
+              if (!childrenIds.get(from).includes(to)) childrenIds.get(from).push(to);
+              hasParent.add(to);
+            }
+          }
+        }
+
+        function attachFlat(rid, seen) {
+          if (seen.has(rid)) return null;
+          seen.add(rid);
+          const base = rawById.get(rid);
+          if (!base) return null;
+          const copy = Object.assign({}, base);
+          const cids = childrenIds.get(rid) || [];
+          copy.children = cids.map((cid) => attachFlat(cid, seen)).filter(Boolean);
+          return copy;
+        }
+
+        const roots = Array.from(rawById.keys()).filter((id) => !hasParent.has(id));
+        if (roots.length === 1) {
+          root = buildNode(attachFlat(roots[0], new Set()), "project", 0, null, visited);
+        } else if (roots.length > 1) {
+          root = buildNode({
+            id: "project-root",
+            name: str(data.project_name || data.name, "PROJECT"),
+            kind: "project",
+            children: roots.map((r) => attachFlat(r, new Set())).filter(Boolean)
+          }, "project", 0, null, visited);
+        }
+      } else if (Array.isArray(data.children)) {
+        root = buildNode(data, "project", 0, null, visited);
+      }
+
+      if (!root) return null;
+
+      // Compute weighted progress for parent containers only if backend omitted it & descendant tasks exist
+      function deriveTaskMetrics(n) {
+        for (const ch of n.children) deriveTaskMetrics(ch);
+        if (n.kind === "task") return;
+        const descendantTasks = [];
+        (function collect(cur) {
+          for (const ch of cur.children) {
+            if (ch.kind === "task") descendantTasks.push(ch);
+            collect(ch);
+          }
+        })(n);
+
+        if (descendantTasks.length > 0) {
+          if (n.totalTasks === null) n.totalTasks = descendantTasks.length;
+          if (n.completedTasks === null) {
+            n.completedTasks = descendantTasks.filter((t) => ["implemented", "completed", "tested", "verified"].includes(t.status)).length;
+          }
+          if (n.verifiedTasks === null) {
+            n.verifiedTasks = descendantTasks.filter((t) => t.isVerified).length;
+          }
+          if (n.blockedTasks === null) {
+            n.blockedTasks = descendantTasks.filter((t) => t.status === "blocked").length;
+          }
+          if (n.progressPct === null) {
+            n.progressPct = computeWeightedPctFromTasks(descendantTasks, (t) =>
+              ["implemented", "completed", "tested", "verified"].includes(t.status)
+            );
+          }
+        }
+      }
+      deriveTaskMetrics(root);
+
+      // Extract tests and blockers lists
+      const testsList = [];
+      if (Array.isArray(data.tests)) {
+        for (const t of data.tests.filter(isObj)) {
+          testsList.push({
+            id: str(t.id, "test-" + (testsList.length + 1)),
+            name: str(t.name || t.title || t.test_name, "Unnamed test"),
+            status: normalizeStatus(t.status || (t.passed === true ? "tested" : t.passed === false ? "failed" : null), t),
+            filePath: str(t.file_path || t.path || t.file),
+            targetNodeId: str(t.node_id || t.task_id),
+            evidence: str(t.evidence || t.output || t.message),
+            updatedAt: str(t.updated_at || t.timestamp)
+          });
+        }
+      }
+      for (const n of allNodes) {
+        for (const t of n.tests) {
+          testsList.push({
+            id: str(t.id, n.id + "-test-" + (testsList.length + 1)),
+            name: str(t.name || t.title || t.test_name, "Unnamed test"),
+            status: normalizeStatus(t.status || (t.passed === true ? "tested" : t.passed === false ? "failed" : null), t),
+            filePath: str(t.file_path || t.path || n.filePath),
+            targetNodeId: n.id,
+            evidence: str(t.evidence || t.output || t.message),
+            updatedAt: str(t.updated_at || t.timestamp)
+          });
+        }
+        if (n.kind === "task" && n.evidence && n.tests.length === 0) {
+          testsList.push({
+            id: n.id + "-ev",
+            name: n.name,
+            status: n.isVerified ? "verified" : n.status,
+            filePath: n.filePath,
+            targetNodeId: n.id,
+            evidence: typeof n.evidence === "string" ? n.evidence : safeJsonPreview(n.evidence),
+            updatedAt: n.lastUpdated
+          });
+        }
+      }
+
+      const blockersList = [];
+      if (Array.isArray(data.blockers)) {
+        for (const b of data.blockers.filter(isObj)) {
+          blockersList.push({
+            id: str(b.id, "blk-" + (blockersList.length + 1)),
+            title: str(b.title || b.reason || b.message || b.description, "Unnamed blocker"),
+            details: str(b.details || b.description || b.resolution),
+            targetNodeId: str(b.node_id || b.task_id || b.phase_id),
+            filePath: str(b.file_path || b.path),
+            status: normalizeStatus(b.status || "blocked"),
+            createdAt: str(b.created_at || b.updated_at || b.timestamp)
+          });
+        }
+      }
+      for (const n of allNodes) {
+        if (n.blocker || n.status === "blocked") {
+          blockersList.push({
+            id: n.id + "-blk",
+            title: n.blocker || ("Blocked: " + n.name),
+            details: n.description || ("Node kind: " + n.kind),
+            targetNodeId: n.id,
+            filePath: n.filePath,
+            status: "blocked",
+            createdAt: n.lastUpdated
+          });
+        }
+      }
+
+      return { root, nodesById, parentById, allNodes, testsList, blockersList };
+    }
+
+    function normalizeFocus(data) {
+      if (!isObj(data)) return null;
+      const src = isObj(data.focus) ? data.focus : isObj(data.current_focus) ? data.current_focus : data;
+      const phaseObj = isObj(src.phase) ? src.phase : null;
+      const moduleObj = isObj(src.module) ? src.module : null;
+      const taskObj = isObj(src.current_task) ? src.current_task : isObj(src.task) ? src.task : null;
+
+      const focus = {
+        phaseNumber: str(src.phase_number || (phaseObj && (phaseObj.number || phaseObj.code))),
+        phaseName: str(src.phase_name || (phaseObj ? phaseObj.name || phaseObj.title : typeof src.phase === "string" ? src.phase : null)),
+        moduleName: str(src.module_name || (moduleObj ? moduleObj.name || moduleObj.title : typeof src.module === "string" ? src.module : null)),
+        filePath: str(src.file_path || src.file || src.path),
+        symbol: str(src.symbol || src.function || src.method || src.class_name),
+        lines: formatLines(src.lines ?? src.line_range ?? src),
+        lastCompleted: str(src.last_completed || src.last_completed_operation),
+        currentTask: str(
+          (taskObj && (taskObj.description || taskObj.title || taskObj.name)) ||
+          (typeof src.current_task === "string" ? src.current_task : null) ||
+          (typeof src.task === "string" ? src.task : null) ||
+          src.task_description
+        ),
+        taskId: str(src.task_id || (taskObj && taskObj.id)),
+        nextAction: str(src.next_action || src.next_operation),
+        blocker: formatBlocker(src.blocker || src.blockers),
+        nodeId: str(src.node_id || src.target_node_id),
+        updatedAt: str(src.updated_at || src.timestamp)
+      };
+
+      const hasAny = Object.values(focus).some((v) => v !== null && v !== "");
+      return hasAny ? focus : null;
+    }
+
+    function normalizeLogs(data) {
+      let arr = [];
+      if (Array.isArray(data)) arr = data;
+      else if (isObj(data)) {
+        if (Array.isArray(data.logs)) arr = data.logs;
+        else if (Array.isArray(data.events)) arr = data.events;
+        else if (Array.isArray(data.entries)) arr = data.entries;
+        else if (Array.isArray(data.items)) arr = data.items;
+      }
+      return arr
+        .filter(isObj)
+        .slice(0, MAX_LOGS)
+        .map((e, i) => ({
+          id: str(e.id || e.event_id, "evt-" + i + "-" + (str(e.timestamp || e.created_at, ""))),
+          type: str(e.type || e.event || e.event_type || e.kind, "event"),
+          message: str(e.message || e.summary || e.title || e.description, "Event recorded"),
+          timestamp: str(e.timestamp || e.created_at || e.time),
+          filePath: str(e.file_path || e.path || e.file),
+          symbol: str(e.symbol || e.function),
+          phase: str(e.phase || e.phase_name),
+          taskId: str(e.task_id),
+          status: str(e.status || e.severity),
+          details: isObj(e.details) ? e.details : isObj(e.metadata) ? e.metadata : isObj(e.payload) ? e.payload : e
+        }));
+    }
+
+    function findFocusNodeId() {
+      if (!state.focus || !state.mapRoot) return null;
+      const f = state.focus;
+      if (f.nodeId && state.nodesById.has(f.nodeId)) return f.nodeId;
+      if (f.taskId) {
+        const hit = state.allNodes.find((n) => n.id === f.taskId || n.taskId === f.taskId);
+        if (hit) return hit.id;
+      }
+      if (f.filePath && f.symbol) {
+        const symLow = f.symbol.toLowerCase();
+        const hit = state.allNodes.find((n) =>
+          n.filePath === f.filePath && ((n.symbol && n.symbol.toLowerCase() === symLow) || n.name.toLowerCase() === symLow)
+        );
+        if (hit) return hit.id;
+      }
+      if (f.symbol) {
+        const symLow = f.symbol.toLowerCase();
+        const hit = state.allNodes.find((n) => (n.symbol && n.symbol.toLowerCase() === symLow) || n.name.toLowerCase() === symLow);
+        if (hit) return hit.id;
+      }
+      if (f.filePath) {
+        const hit = state.allNodes.find((n) => n.filePath === f.filePath && n.kind === "file") ||
+                    state.allNodes.find((n) => n.filePath === f.filePath);
+        if (hit) return hit.id;
+      }
+      if (f.moduleName) {
+        const ml = f.moduleName.toLowerCase();
+        const hit = state.allNodes.find((n) => n.kind === "module" && n.name.toLowerCase() === ml);
+        if (hit) return hit.id;
+      }
+      if (f.phaseNumber || f.phaseName) {
+        const hit = state.allNodes.find((n) =>
+          n.kind === "phase" &&
+          ((f.phaseNumber && n.number === f.phaseNumber) || (f.phaseName && n.name.toLowerCase() === f.phaseName.toLowerCase()))
+        );
+        if (hit) return hit.id;
+      }
+      return null;
+    }
+
+    function applyMapNormalized(norm) {
+      if (!norm) {
+        state.mapRoot = null;
+        state.nodesById = new Map();
+        state.parentById = new Map();
+        state.allNodes = [];
+        state.testsList = [];
+        state.blockersList = [];
+        return;
+      }
+      state.mapRoot = norm.root;
+      state.nodesById = norm.nodesById;
+      state.parentById = norm.parentById;
+      state.allNodes = norm.allNodes;
+      state.testsList = norm.testsList;
+      state.blockersList = norm.blockersList;
+
+      // Expand root & phases initially so map opens clearly
+      if (state.expandedIds.size === 0 && norm.root) {
+        state.expandedIds.add(norm.root.id);
+        for (const ch of norm.root.children) {
+          if (ch.kind === "phase") state.expandedIds.add(ch.id);
+        }
+      }
+
+      if (state.selectedNodeId && !state.nodesById.has(state.selectedNodeId)) {
+        state.selectedNodeId = null;
+      }
+    }
+
+    function mergeLogs(incoming) {
+      const seen = new Set(state.logs.map((l) => l.id + "|" + (l.timestamp || "") + "|" + l.message));
+      const next = state.logs.slice();
+      for (const item of incoming) {
+        const key = item.id + "|" + (item.timestamp || "") + "|" + item.message;
+        if (!seen.has(key)) {
+          seen.add(key);
+          next.push(item);
+        }
+      }
+      next.sort((a, b) => {
+        const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+        const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+        return tb - ta;
+      });
+      state.logs = next.slice(0, MAX_LOGS);
+    }
+
+    /* ------------------------------------------------------------------
+       LOCAL API FETCH & SSE CLIENT (with backoff & visibility pause)
+    ------------------------------------------------------------------ */
+    async function fetchJson(path, timeoutMs = 4500) {
+      const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(API_BASE + path, {
+          method: "GET",
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+          credentials: "omit",
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status);
+        }
+        return await res.json();
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    async function refreshEndpoint(name) {
+      try {
+        if (name === "progress") {
+          const data = await fetchJson("/api/progress");
+          state.progress = normalizeProgress(data);
+          if (state.progress) flashEl("overview-metrics");
+        } else if (name === "map") {
+          const data = await fetchJson("/api/map");
+          applyMapNormalized(normalizeMap(data));
+          if (state.mapRoot) rebuildMapLayout();
+        } else if (name === "focus") {
+          const data = await fetchJson("/api/current-focus");
+          state.focus = normalizeFocus(data);
+          flashEl("overview-focus-panel");
+        } else if (name === "logs") {
+          const data = await fetchJson("/api/logs");
+          state.logs = normalizeLogs(data);
+        } else if (name === "health") {
+          const data = await fetchJson("/api/health");
+          const h = normalizeHealth(data);
+          if (h) {
+            state.backendStatus = h.status;
+            state.backendMeta = h.raw;
+          }
+        }
+        state.lastSuccessAt = new Date();
+        state.isStale = false;
+        state.hasData = Boolean(state.progress || state.mapRoot || state.focus || state.logs.length > 0);
+        renderAll(true);
+      } catch (err) {
+        markOffline(err && err.message ? err.message : "Server unreachable");
+      }
+    }
+
+    async function refreshAll(manual = false) {
+      if (state.refreshInFlight) return;
+      state.refreshInFlight = true;
+      const refreshBtn = document.getElementById("btn-refresh");
+      if (refreshBtn) refreshBtn.disabled = true;
+
+      try {
+        const results = await Promise.allSettled([
+          fetchJson("/api/health"),
+          fetchJson("/api/progress"),
+          fetchJson("/api/map"),
+          fetchJson("/api/current-focus"),
+          fetchJson("/api/logs")
+        ]);
+
+        let anyOk = false;
+
+        if (results[0].status === "fulfilled") {
+          anyOk = true;
+          const h = normalizeHealth(results[0].value);
+          if (h) {
+            state.backendStatus = h.status;
+            state.backendMeta = h.raw;
+          }
+        }
+        if (results[1].status === "fulfilled") {
+          anyOk = true;
+          state.progress = normalizeProgress(results[1].value);
+        }
+        if (results[2].status === "fulfilled") {
+          anyOk = true;
+          applyMapNormalized(normalizeMap(results[2].value));
+        }
+        if (results[3].status === "fulfilled") {
+          anyOk = true;
+          state.focus = normalizeFocus(results[3].value);
+        }
+        if (results[4].status === "fulfilled") {
+          anyOk = true;
+          state.logs = normalizeLogs(results[4].value);
+        }
+
+        if (anyOk) {
+          const hadDataBefore = state.hasData;
+          state.lastSuccessAt = new Date();
+          state.lastError = null;
+          state.retryAttempt = 0;
+          state.isStale = false;
+          state.hasData = Boolean(state.progress || state.mapRoot || state.focus || state.logs.length > 0);
+          state.connMode = state.sseActive ? "live" : "polling";
+          if (!state.sseActive) connectSSE();
+          if (state.mapRoot) {
+            rebuildMapLayout();
+            if (!hadDataBefore) fitMapToView(false);
+          }
+          renderAll(true);
+          if (manual) showToast("Mahalliy server bilan sinxronlandi");
+        } else {
+          markOffline(API_BASE + " bilan aloqa yo'q");
+          if (manual) showToast("Oflayn: mahalliy serverga ulanib bo'lmadi");
+        }
+      } finally {
+        state.refreshInFlight = false;
+        if (refreshBtn) refreshBtn.disabled = false;
+      }
+    }
+
+    function markOffline(reason) {
+      state.lastError = reason || "Aloqa uzildi";
+      state.connMode = "offline";
+      state.backendStatus = "aloqa yo'q";
+      if (state.hasData) state.isStale = true;
+      closeSSE();
+      stopPolling();
+      scheduleBackoffRetry();
+      renderConnectionStatus();
+      renderBanner();
+      renderMapEmptyOverlay();
+    }
+
+    function scheduleBackoffRetry() {
+      clearTimeout(state.retryTimer);
+      if (document.hidden) return;
+      const delay = BACKOFF_STEPS_MS[Math.min(state.retryAttempt, BACKOFF_STEPS_MS.length - 1)];
+      state.retryAttempt++;
+      state.retryTimer = setTimeout(() => {
+        if (!document.hidden) refreshAll(false);
+      }, delay);
+      updateStreamInfo(Math.round(delay / 1000) + " s dan keyin urinish");
+    }
+
+    function startPolling() {
+      stopPolling();
+      if (document.hidden || state.sseActive) return;
+      state.pollTimer = setInterval(() => {
+        if (!document.hidden && !state.sseActive) refreshAll(false);
+      }, POLL_INTERVAL_MS);
+      updateStreamInfo("Har " + (POLL_INTERVAL_MS / 1000) + " s da so'rov");
+    }
+
+    function stopPolling() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+    }
+
+    function closeSSE() {
+      state.sseActive = false;
+      if (state.eventSource) {
+        try { state.eventSource.close(); } catch (_) {}
+        state.eventSource = null;
+      }
+      clearTimeout(state.sseRetryTimer);
+    }
+
+    function handleIncomingEvent(eventType, rawData) {
+      let payload = null;
+      if (typeof rawData === "string" && rawData.trim().length > 0) {
+        try { payload = JSON.parse(rawData); } catch (_) { payload = { message: rawData }; }
+      } else if (isObj(rawData)) {
+        payload = rawData;
+      }
+
+      const evtName = eventType || (payload && str(payload.type || payload.event)) || "message";
+
+      // Record event in work history if informative
+      if (payload) {
+        const record = normalizeLogs([{
+          id: str(payload.id, "sse-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)),
+          type: evtName,
+          message: str(payload.message || payload.summary || payload.title || payload.description, evtName),
+          timestamp: str(payload.timestamp || payload.created_at, new Date().toISOString()),
+          file_path: payload.file_path || payload.path,
+          symbol: payload.symbol,
+          phase: payload.phase || payload.phase_name,
+          task_id: payload.task_id,
+          status: payload.status,
+          details: payload
+        }]);
+        mergeLogs(record);
+      }
+
+      state.lastSuccessAt = new Date();
+      state.isStale = false;
+      state.connMode = "live";
+
+      // Incremental updates — never reload entire page
+      if (evtName === "project.progress.updated") {
+        if (payload && (Array.isArray(payload.phases) || isObj(payload.summary))) {
+          state.progress = normalizeProgress(payload);
+          flashEl("overview-metrics");
+          renderAll(false);
+        } else {
+          refreshEndpoint("progress");
+        }
+      } else if (evtName === "project.phase.updated") {
+        refreshEndpoint("progress");
+        refreshEndpoint("map");
+      } else if (evtName === "project.focus.updated") {
+        const maybeFocus = payload && normalizeFocus(payload);
+        if (maybeFocus && (maybeFocus.filePath || maybeFocus.currentTask || maybeFocus.phaseName || maybeFocus.moduleName)) {
+          state.focus = maybeFocus;
+          flashEl("overview-focus-panel");
+          renderFocusUI();
+          if (state.mapRoot) renderMapOverlay();
+        } else {
+          refreshEndpoint("focus");
+        }
+      } else if (evtName === "project.blocker.created") {
+        refreshEndpoint("progress");
+        refreshEndpoint("map");
+        showToast("Bloklovchi hodisasi qabul qilindi");
+      } else if (evtName === "project.task.verified") {
+        refreshEndpoint("progress");
+        refreshEndpoint("map");
+        showToast("Vazifa tasdiqlash holati yangilandi");
+      } else {
+        renderHistoryView();
+        renderConnectionStatus();
+      }
+    }
+
+    function connectSSE() {
+      if (typeof EventSource !== "function" || document.hidden) return;
+      closeSSE();
+      try {
+        const es = new EventSource(API_BASE + "/api/events", { withCredentials: false });
+        state.eventSource = es;
+
+        es.onopen = () => {
+          state.sseActive = true;
+          state.connMode = "live";
+          state.retryAttempt = 0;
+          clearTimeout(state.retryTimer);
+          stopPolling();
+          updateStreamInfo("SSE ulandi");
+          renderConnectionStatus();
+          renderBanner();
+        };
+
+        const namedEvents = [
+          "project.progress.updated",
+          "project.phase.updated",
+          "project.focus.updated",
+          "project.blocker.created",
+          "project.task.verified"
+        ];
+        for (const name of namedEvents) {
+          es.addEventListener(name, (ev) => handleIncomingEvent(name, ev.data));
+        }
+
+        es.onmessage = (ev) => handleIncomingEvent(null, ev.data);
+
+        es.onerror = () => {
+          closeSSE();
+          if (!document.hidden && state.connMode !== "offline") {
+            state.connMode = "polling";
+            updateStreamInfo("SSE mavjud emas; polling");
+            startPolling();
+            renderConnectionStatus();
+            state.sseRetryTimer = setTimeout(() => {
+              if (!document.hidden && !state.sseActive && state.connMode !== "offline") connectSSE();
+            }, 20000);
+          }
+        };
+      } catch (_) {
+        startPolling();
+      }
+    }
+
+    function updateStreamInfo(text) {
+      const node = document.getElementById("sidebar-stream-info");
+      if (node) node.textContent = "Oqim: " + text;
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopPolling();
+        clearTimeout(state.retryTimer);
+        updateStreamInfo("To'xtatildi (oyna yashirin)");
+      } else {
+        refreshAll(false);
+        if (!state.sseActive && state.connMode !== "offline") startPolling();
+      }
+    });
+    /* ------------------------------------------------------------------
+       HIERARCHICAL SVG PROJECT MAP ENGINE
+       Non-overlapping deterministic layout:
+       PROJECT (center) -> PHASE -> MODULE -> FILE -> CLASS/FUNCTION -> TASK
+    ------------------------------------------------------------------ */
+    function nodeDimensions(kind, mode) {
+      if (kind === "project") return { w: 230, h: 72 };
+      if (kind === "phase") return { w: 214, h: 66 };
+      if (kind === "module") return { w: 196, h: 52 };
+      if (kind === "file") return { w: 204, h: 46 };
+      if (kind === "class" || kind === "function" || kind === "method" || kind === "symbol") {
+        return { w: 192, h: 40 };
+      }
+      if (kind === "task") return { w: mode === "detailed" ? 216 : 196, h: 44 };
+      return { w: 184, h: 42 };
+    }
+
+    function getVisibleChildren(node) {
+      if (!node || !Array.isArray(node.children) || node.children.length === 0) return [];
+      if (state.mapMode === "detailed") return node.children;
+      // Overview mode: show expanded branches (root and phases by default; deeper on expand/dblclick)
+      if (!state.expandedIds.has(node.id)) return [];
+      return node.children;
+    }
+
+    function rebuildMapLayout() {
+      const root = state.mapRoot;
+      if (!root) {
+        state.layout = { nodes: [], edges: [], groups: [], bounds: null };
+        renderMap();
+        return;
+      }
+
+      const nodesOut = [];
+      const edgesOut = [];
+      const groupsOut = [];
+      const placedById = new Map();
+
+      const H_GAP = 54;
+      const V_GAP = 18;
+
+      function measureSubtreeHeight(n) {
+        const dim = nodeDimensions(n.kind, state.mapMode);
+        const kids = getVisibleChildren(n);
+        if (kids.length === 0) return dim.h;
+        let sum = 0;
+        for (let i = 0; i < kids.length; i++) {
+          sum += measureSubtreeHeight(kids[i]);
+          if (i < kids.length - 1) sum += V_GAP;
+        }
+        return Math.max(dim.h, sum);
+      }
+
+      function placeBranch(n, dir, xEdge, centerY) {
+        const dim = nodeDimensions(n.kind, state.mapMode);
+        const x = dir > 0 ? xEdge : xEdge - dim.w;
+        const y = centerY - dim.h / 2;
+        const item = { node: n, x, y, w: dim.w, h: dim.h, dir, cx: x + dim.w / 2, cy: y + dim.h / 2 };
+        nodesOut.push(item);
+        placedById.set(n.id, item);
+
+        const kids = getVisibleChildren(n);
+        if (kids.length > 0) {
+          const heights = kids.map((k) => measureSubtreeHeight(k));
+          const totalH = heights.reduce((a, b) => a + b, 0) + V_GAP * (kids.length - 1);
+          let curY = centerY - totalH / 2;
+          const nextXEdge = dir > 0 ? x + dim.w + H_GAP : x - H_GAP;
+
+          let minGX = Infinity, minGY = Infinity, maxGX = -Infinity, maxGY = -Infinity;
+
+          for (let i = 0; i < kids.length; i++) {
+            const k = kids[i];
+            const kh = heights[i];
+            const kcy = curY + kh / 2;
+            const childItem = placeBranch(k, dir, nextXEdge, kcy);
+
+            const sx = dir > 0 ? x + dim.w : x;
+            const sy = centerY;
+            const tx = dir > 0 ? childItem.x : childItem.x + childItem.w;
+            const ty = childItem.cy;
+            const midX = sx + (tx - sx) * 0.5;
+            edgesOut.push({
+              fromId: n.id,
+              toId: k.id,
+              d: "M " + sx + " " + sy + " L " + midX + " " + sy + " L " + midX + " " + ty + " L " + tx + " " + ty,
+              status: k.status
+            });
+
+            minGX = Math.min(minGX, childItem.x);
+            minGY = Math.min(minGY, childItem.y);
+            maxGX = Math.max(maxGX, childItem.x + childItem.w);
+            maxGY = Math.max(maxGY, childItem.y + childItem.h);
+
+            curY += kh + V_GAP;
+          }
+
+          // Subtle phase framing enclosure to visually group children
+          if (n.kind === "phase" && kids.length > 0) {
+            groupsOut.push({
+              id: n.id,
+              label: (n.number ? "PHASE " + n.number + " · " : "") + n.name,
+              x: Math.min(x, minGX) - 16,
+              y: Math.min(y, minGY) - 24,
+              w: Math.max(x + dim.w, maxGX) - Math.min(x, minGX) + 32,
+              h: Math.max(y + dim.h, maxGY) - Math.min(y, minGY) + 40,
+              status: n.status
+            });
+          }
+        }
+        return item;
+      }
+
+      // Place root centered at (0, 0) and balance top-level children left & right
+      const rootDim = nodeDimensions(root.kind, state.mapMode);
+      const rootItem = {
+        node: root,
+        x: -rootDim.w / 2,
+        y: -rootDim.h / 2,
+        w: rootDim.w,
+        h: rootDim.h,
+        dir: 0,
+        cx: 0,
+        cy: 0
+      };
+      nodesOut.push(rootItem);
+      placedById.set(root.id, rootItem);
+
+      const topKids = getVisibleChildren(root);
+      const rightKids = [];
+      const leftKids = [];
+
+      // Balanced greedy assignment by subtree height so map remains centered
+      let rightH = 0, leftH = 0;
+      for (const k of topKids) {
+        const kh = measureSubtreeHeight(k);
+        if (topKids.length === 1 || rightH <= leftH) {
+          rightKids.push({ node: k, h: kh });
+          rightH += kh + 40;
+        } else {
+          leftKids.push({ node: k, h: kh });
+          leftH += kh + 40;
+        }
+      }
+
+      function placeSide(list, dir) {
+        if (list.length === 0) return;
+        const PHASE_GAP = 46;
+        const total = list.reduce((a, it) => a + it.h, 0) + PHASE_GAP * (list.length - 1);
+        let curY = -total / 2;
+        const startX = dir > 0 ? rootItem.x + rootItem.w + 84 : rootItem.x - 84;
+
+        for (const entry of list) {
+          const cy = curY + entry.h / 2;
+          const childItem = placeBranch(entry.node, dir, startX, cy);
+          const sx = dir > 0 ? rootItem.x + rootItem.w : rootItem.x;
+          const sy = 0;
+          const tx = dir > 0 ? childItem.x : childItem.x + childItem.w;
+          const ty = childItem.cy;
+          const midX = sx + (tx - sx) * 0.48;
+          edgesOut.push({
+            fromId: root.id,
+            toId: entry.node.id,
+            d: "M " + sx + " " + sy + " L " + midX + " " + sy + " L " + midX + " " + ty + " L " + tx + " " + ty,
+            status: entry.node.status
+          });
+          curY += entry.h + PHASE_GAP;
+        }
+      }
+
+      placeSide(rightKids, 1);
+      placeSide(leftKids, -1);
+
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const it of nodesOut) {
+        minX = Math.min(minX, it.x);
+        minY = Math.min(minY, it.y);
+        maxX = Math.max(maxX, it.x + it.w);
+        maxY = Math.max(maxY, it.y + it.h);
+      }
+      for (const g of groupsOut) {
+        minX = Math.min(minX, g.x);
+        minY = Math.min(minY, g.y);
+        maxX = Math.max(maxX, g.x + g.w);
+        maxY = Math.max(maxY, g.y + g.h);
+      }
+
+      state.layout = {
+        nodes: nodesOut,
+        edges: edgesOut,
+        groups: groupsOut,
+        placedById,
+        bounds: Number.isFinite(minX) ? { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY } : null
+      };
+
+      renderMap();
+    }
+
+    function getAncestrySet(nodeId) {
+      const set = new Set();
+      let cur = nodeId;
+      let guard = 0;
+      while (cur && guard < 20) {
+        set.add(cur);
+        cur = state.parentById.get(cur) || null;
+        guard++;
+      }
+      return set;
+    }
+
+    function renderSvgStatusMark(x, y, status) {
+      const g = svgEl("g", { transform: "translate(" + x + " " + y + ")" });
+      const stroke = status === "pending" || status === "unknown" ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.92)";
+      const dash = status === "pending" ? "2,1.5" : null;
+
+      if (status === "verified") {
+        g.appendChild(svgEl("rect", { x: 0, y: 0, width: 10, height: 10, fill: "#f5f5f7", stroke: "#f5f5f7", "stroke-width": 1 }));
+        g.appendChild(svgEl("path", { d: "M 2 5.2 L 4.3 7.5 L 8.2 2.8", fill: "none", stroke: "#060607", "stroke-width": 1.4 }));
+      } else if (status === "tested") {
+        g.appendChild(svgEl("rect", { x: 0, y: 0, width: 10, height: 10, fill: "none", stroke, "stroke-width": 1 }));
+        g.appendChild(svgEl("circle", { cx: 5, cy: 5, r: 2.3, fill: "#f5f5f7" }));
+      } else if (status === "implemented" || status === "completed") {
+        g.appendChild(svgEl("rect", { x: 0, y: 0, width: 10, height: 10, fill: "none", stroke, "stroke-width": 1 }));
+        g.appendChild(svgEl("path", { d: "M 0 0 L 10 0 L 0 10 Z", fill: "#f5f5f7" }));
+      } else if (status === "in_progress") {
+        g.appendChild(svgEl("rect", { x: 0, y: 0, width: 10, height: 10, fill: "none", stroke, "stroke-width": 1 }));
+        g.appendChild(svgEl("rect", { x: 2.5, y: 2.5, width: 5, height: 5, fill: "#f5f5f7" }));
+      } else if (status === "blocked") {
+        g.appendChild(svgEl("rect", { x: 0, y: 0, width: 10, height: 10, fill: "url(#hatch-blocked)", stroke, "stroke-width": 1 }));
+      } else if (status === "failed") {
+        g.appendChild(svgEl("rect", { x: 0, y: 0, width: 10, height: 10, fill: "none", stroke, "stroke-width": 1 }));
+        g.appendChild(svgEl("line", { x1: 2, y1: 2, x2: 8, y2: 8, stroke: "#f5f5f7", "stroke-width": 1.2 }));
+        g.appendChild(svgEl("line", { x1: 8, y1: 2, x2: 2, y2: 8, stroke: "#f5f5f7", "stroke-width": 1.2 }));
+      } else {
+        g.appendChild(svgEl("rect", { x: 0, y: 0, width: 10, height: 10, fill: "none", stroke, "stroke-width": 1, "stroke-dasharray": dash }));
+      }
+      return g;
+    }
+
+    function renderMap() {
+      const groupsLayer = document.getElementById("map-groups-layer");
+      const edgesLayer = document.getElementById("map-edges-layer");
+      const nodesLayer = document.getElementById("map-nodes-layer");
+      if (!groupsLayer || !edgesLayer || !nodesLayer) return;
+
+      clearEl(groupsLayer);
+      clearEl(edgesLayer);
+      clearEl(nodesLayer);
+
+      const { nodes, edges, groups } = state.layout;
+      const focusNodeId = findFocusNodeId();
+      const ancestry = state.selectedNodeId ? getAncestrySet(state.selectedNodeId) : new Set();
+      const hasSel = Boolean(state.selectedNodeId);
+
+      // Subtle framing enclosures for phases
+      for (const g of groups) {
+        groupsLayer.appendChild(svgEl("rect", {
+          x: g.x, y: g.y, width: g.w, height: g.h, rx: 1,
+          fill: g.status === "blocked" ? "url(#hatch-progress)" : "rgba(255,255,255,0.015)",
+          stroke: "rgba(255,255,255,0.12)",
+          "stroke-width": 1,
+          "stroke-dasharray": g.status === "in_progress" ? null : "4,4"
+        }));
+      }
+
+      // Technical orthogonal connectors
+      for (const e of edges) {
+        const isLit = hasSel && ancestry.has(e.fromId) && ancestry.has(e.toId);
+        edgesLayer.appendChild(svgEl("path", {
+          d: e.d,
+          fill: "none",
+          stroke: isLit ? "rgba(255,255,255,0.9)" : hasSel ? "rgba(255,255,255,0.11)" : "rgba(255,255,255,0.22)",
+          "stroke-width": isLit ? 1.5 : 1,
+          "stroke-dasharray": e.status === "pending" ? "3,3" : null
+        }));
+      }
+
+      // Nodes
+      for (const it of nodes) {
+        const n = it.node;
+        const isSel = n.id === state.selectedNodeId;
+        const isFocus = n.id === focusNodeId;
+        const isAnc = hasSel && ancestry.has(n.id);
+        const dimmed = hasSel && !isAnc && !isFocus;
+
+        const g = svgEl("g", {
+          class: "map-node",
+          "data-node-id": n.id,
+          opacity: dimmed ? 0.36 : 1
+        });
+
+        const titleEl = document.createElementNS(SVG_NS, "title");
+        titleEl.textContent = (kindDisplayLabel(n.kind) + ": " + n.name + (n.filePath ? "\n" + n.filePath : "") + (n.lines ? " [Q" + n.lines + "]" : "") + "\nHolat: " + statusDisplayLabel(n.status));
+        g.appendChild(titleEl);
+
+        const fill = isSel
+          ? "rgba(255,255,255,0.11)"
+          : n.kind === "project"
+            ? "rgba(255,255,255,0.06)"
+            : n.status === "blocked"
+              ? "url(#hatch-blocked)"
+              : n.status === "in_progress"
+                ? "rgba(255,255,255,0.045)"
+                : "rgba(10,10,13,0.92)";
+
+        const stroke = isSel || isFocus
+          ? "#f5f5f7"
+          : n.kind === "project"
+            ? "rgba(255,255,255,0.65)"
+            : n.status === "verified"
+              ? "rgba(255,255,255,0.45)"
+              : n.status === "in_progress"
+                ? "rgba(255,255,255,0.5)"
+                : "rgba(255,255,255,0.2)";
+
+        g.appendChild(svgEl("rect", {
+          class: "map-node-rect",
+          x: it.x, y: it.y, width: it.w, height: it.h, rx: 1,
+          fill,
+          stroke,
+          "stroke-width": isSel || isFocus ? 1.5 : 1,
+          "stroke-dasharray": n.status === "pending" && !isSel ? "4,2" : null
+        }));
+
+        // Status geometric mark
+        g.appendChild(renderSvgStatusMark(it.x + 10, it.y + 10, n.status));
+
+        // Top kicker line (kind / phase number / status)
+        const kicker = n.kind === "phase"
+          ? "BOSQICH " + (n.number || "")
+          : kindDisplayLabel(n.kind);
+        g.appendChild(svgEl("text", {
+          x: it.x + 26,
+          y: it.y + 19,
+          fill: "rgba(255,255,255,0.58)",
+          "font-family": "var(--font-mono)",
+          "font-size": 9.5,
+          "letter-spacing": "0.08em"
+        }, kicker));
+
+        // Right-aligned metric (pct or count or line range)
+        let rightLabel = "";
+        if (n.kind === "project" || n.kind === "phase" || n.kind === "module") {
+          if (n.progressPct !== null) rightLabel = formatPct(n.progressPct);
+          else if (n.verifiedTasks !== null && n.totalTasks !== null) rightLabel = n.verifiedTasks + "/" + n.totalTasks;
+        } else if (n.lines) {
+          rightLabel = "L" + n.lines;
+        } else if (n.taskId) {
+          rightLabel = truncateText(n.taskId, 10);
+        }
+
+        if (rightLabel) {
+          g.appendChild(svgEl("text", {
+            x: it.x + it.w - 10,
+            y: it.y + 19,
+            fill: "rgba(255,255,255,0.85)",
+            "font-family": "var(--font-mono)",
+            "font-size": 9.5,
+            "text-anchor": "end"
+          }, rightLabel));
+        }
+
+        // Primary label
+        const maxChars = Math.max(14, Math.floor((it.w - 22) / 6.8));
+        const labelY = it.h >= 60 ? it.y + 39 : it.h >= 46 ? it.y + 34 : it.y + 32;
+        g.appendChild(svgEl("text", {
+          x: it.x + 10,
+          y: labelY,
+          fill: "#f5f5f7",
+          "font-family": n.kind === "file" || n.kind === "function" || n.kind === "class" || n.kind === "symbol" ? "var(--font-mono)" : "var(--font-sans)",
+          "font-size": n.kind === "project" ? 13 : n.kind === "phase" ? 12 : 11,
+          "font-weight": n.kind === "project" || n.kind === "phase" ? 600 : 500
+        }, truncateText(n.name, maxChars)));
+
+        // Bottom progress bar for project / phase / module
+        if (n.kind === "project" || n.kind === "phase") {
+          const barW = it.w - 20;
+          const barY = it.y + it.h - 10;
+          g.appendChild(svgEl("rect", {
+            x: it.x + 10, y: barY, width: barW, height: 2,
+            fill: "rgba(255,255,255,0.12)"
+          }));
+          if (n.progressPct !== null && n.progressPct > 0) {
+            g.appendChild(svgEl("rect", {
+              x: it.x + 10, y: barY, width: Math.max(1, (barW * clamp(n.progressPct, 0, 100)) / 100), height: 2,
+              fill: "#f5f5f7"
+            }));
+          }
+          if (n.verifiedTasks !== null && n.totalTasks !== null) {
+            g.appendChild(svgEl("text", {
+              x: it.x + 10, y: barY - 5,
+              fill: "rgba(255,255,255,0.52)",
+              "font-family": "var(--font-mono)",
+              "font-size": 9
+            }, n.verifiedTasks + "/" + n.totalTasks + " TASDIQLANGAN · " + statusDisplayLabel(n.status)));
+          }
+        }
+
+        // Collapse/expand indicator on container nodes in overview mode
+        if (n.children.length > 0 && n.kind !== "project" && state.mapMode === "overview") {
+          const expanded = state.expandedIds.has(n.id);
+          const bx = it.dir >= 0 ? it.x + it.w - 14 : it.x + 4;
+          const by = it.y + it.h - 14;
+          g.appendChild(svgEl("text", {
+            x: bx + 5, y: by + 9,
+            fill: "rgba(255,255,255,0.7)",
+            "font-family": "var(--font-mono)",
+            "font-size": 11,
+            "text-anchor": "middle"
+          }, expanded ? "−" : "+"));
+        }
+
+        // Click & double-click handlers
+        g.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (dragMoved) return;
+          selectNode(n.id, false);
+        });
+        g.addEventListener("dblclick", (ev) => {
+          ev.stopPropagation();
+          if (n.children.length > 0 && state.mapMode === "overview") {
+            if (state.expandedIds.has(n.id)) state.expandedIds.delete(n.id);
+            else state.expandedIds.add(n.id);
+            rebuildMapLayout();
+            focusMapOnNode(n.id, true);
+          } else {
+            focusMapOnNode(n.id, true);
+          }
+        });
+
+        nodesLayer.appendChild(g);
+      }
+
+      renderMapOverlay();
+      applyCameraTransform();
+      renderMapBreadcrumbs();
+      renderMapEmptyOverlay();
+      updateMapHud();
+    }
+
+    function renderMapOverlay() {
+      const overlay = document.getElementById("map-overlay-layer");
+      if (!overlay) return;
+      clearEl(overlay);
+
+      const focusNodeId = findFocusNodeId();
+      if (!focusNodeId || !state.layout.placedById) return;
+      const it = state.layout.placedById.get(focusNodeId);
+      if (!it) return;
+
+      // Crisp architectural corner reticle around CURRENT WORK LOCATION node
+      const pad = 7;
+      const len = 10;
+      const x1 = it.x - pad, y1 = it.y - pad;
+      const x2 = it.x + it.w + pad, y2 = it.y + it.h + pad;
+      const bracketAttrs = { stroke: "#f5f5f7", "stroke-width": 1.4, fill: "none" };
+      overlay.appendChild(svgEl("path", Object.assign({ d: "M " + x1 + " " + (y1 + len) + " L " + x1 + " " + y1 + " L " + (x1 + len) + " " + y1 }, bracketAttrs)));
+      overlay.appendChild(svgEl("path", Object.assign({ d: "M " + (x2 - len) + " " + y1 + " L " + x2 + " " + y1 + " L " + x2 + " " + (y1 + len) }, bracketAttrs)));
+      overlay.appendChild(svgEl("path", Object.assign({ d: "M " + x1 + " " + (y2 - len) + " L " + x1 + " " + y2 + " L " + (x1 + len) + " " + y2 }, bracketAttrs)));
+      overlay.appendChild(svgEl("path", Object.assign({ d: "M " + (x2 - len) + " " + y2 + " L " + x2 + " " + y2 + " L " + x2 + " " + (y2 - len) }, bracketAttrs)));
+      overlay.appendChild(svgEl("text", {
+        x: x1, y: y1 - 5,
+        fill: "#f5f5f7",
+        "font-family": "var(--font-mono)",
+        "font-size": 9,
+        "letter-spacing": "0.12em"
+      }, "FAOL FOKUS"));
+    }
+
+    function applyCameraTransform() {
+      const vp = document.getElementById("map-viewport-group");
+      if (vp) {
+        vp.setAttribute("transform", "translate(" + state.cam.x.toFixed(2) + " " + state.cam.y.toFixed(2) + ") scale(" + state.cam.scale.toFixed(4) + ")");
+      }
+      const zr = document.getElementById("zoom-readout");
+      if (zr) zr.textContent = Math.round(state.cam.scale * 100) + "%";
+      updateMapHud();
+    }
+
+    function updateMapHud() {
+      const hudMode = document.getElementById("hud-mode");
+      const hudLod = document.getElementById("hud-lod");
+      const hudNodes = document.getElementById("hud-nodes");
+      if (hudMode) hudMode.textContent = state.mapMode === "detailed" ? "BATAFSIL" : "UMUMIY";
+      if (hudLod) {
+        const s = state.cam.scale;
+        hudLod.textContent = s < 0.55 ? "DARAJA: MAKRO" : s < 0.95 ? "DARAJA: MODUL" : "DARAJA: BATAFSIL";
+      }
+      if (hudNodes) hudNodes.textContent = "TUGUNLAR: " + state.layout.nodes.length;
+    }
+
+    function animateCameraTo(target, duration = 260) {
+      if (state.camAnimId) cancelAnimationFrame(state.camAnimId);
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced || duration <= 0) {
+        state.cam = { x: target.x, y: target.y, scale: target.scale };
+        applyCameraTransform();
+        return;
+      }
+      const start = { x: state.cam.x, y: state.cam.y, scale: state.cam.scale };
+      const t0 = performance.now();
+      function step(now) {
+        const p = clamp((now - t0) / duration, 0, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        state.cam.x = start.x + (target.x - start.x) * ease;
+        state.cam.y = start.y + (target.y - start.y) * ease;
+        state.cam.scale = start.scale + (target.scale - start.scale) * ease;
+        applyCameraTransform();
+        if (p < 1) state.camAnimId = requestAnimationFrame(step);
+        else state.camAnimId = null;
+      }
+      state.camAnimId = requestAnimationFrame(step);
+    }
+
+    function fitMapToView(animate = true) {
+      const stage = document.getElementById("map-stage");
+      const b = state.layout.bounds;
+      if (!stage || !b) return;
+      const rect = stage.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const pad = 64;
+      const sx = (rect.width - pad * 2) / Math.max(100, b.w);
+      const sy = (rect.height - pad * 2) / Math.max(100, b.h);
+      const scale = clamp(Math.min(sx, sy), 0.18, 1.35);
+      const cx = (b.minX + b.maxX) / 2;
+      const cy = (b.minY + b.maxY) / 2;
+      animateCameraTo({
+        scale,
+        x: rect.width / 2 - cx * scale,
+        y: rect.height / 2 - cy * scale
+      }, animate ? 260 : 0);
+    }
+
+    function resetMapView() {
+      state.mapMode = "overview";
+      updateModeButtons();
+      state.expandedIds.clear();
+      if (state.mapRoot) {
+        state.expandedIds.add(state.mapRoot.id);
+        for (const ch of state.mapRoot.children) {
+          if (ch.kind === "phase") state.expandedIds.add(ch.id);
+        }
+      }
+      rebuildMapLayout();
+      fitMapToView(true);
+    }
+
+    function expandAncestorsOf(nodeId) {
+      let cur = state.parentById.get(nodeId);
+      let changed = false;
+      let guard = 0;
+      while (cur && guard < 20) {
+        if (!state.expandedIds.has(cur)) {
+          state.expandedIds.add(cur);
+          changed = true;
+        }
+        cur = state.parentById.get(cur);
+        guard++;
+      }
+      return changed;
+    }
+
+    function focusMapOnNode(nodeId, openMapView = true) {
+      if (!nodeId || !state.nodesById.has(nodeId)) {
+        showToast("Tugun yuklangan xaritada topilmadi");
+        return;
+      }
+      if (openMapView && state.view !== "map") setView("map");
+      state.selectedNodeId = nodeId;
+      const expandedChanged = expandAncestorsOf(nodeId);
+      if (expandedChanged || !state.layout.placedById || !state.layout.placedById.has(nodeId)) {
+        rebuildMapLayout();
+      } else {
+        renderMap();
+      }
+      const it = state.layout.placedById && state.layout.placedById.get(nodeId);
+      const stage = document.getElementById("map-stage");
+      if (it && stage) {
+        const rect = stage.getBoundingClientRect();
+        const targetScale = clamp(
+          it.node.kind === "project" ? 0.95 : it.node.kind === "phase" ? 0.92 : 1.15,
+          0.3,
+          1.8
+        );
+        animateCameraTo({
+          scale: targetScale,
+          x: rect.width / 2 - it.cx * targetScale,
+          y: rect.height / 2 - it.cy * targetScale
+        }, 300);
+      }
+      state.inspectorTab = "inspector";
+      renderInspector();
+    }
+
+    function zoomAroundPoint(factor, clientX, clientY) {
+      const stage = document.getElementById("map-stage");
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const px = (clientX ?? rect.left + rect.width / 2) - rect.left;
+      const py = (clientY ?? rect.top + rect.height / 2) - rect.top;
+      const newScale = clamp(state.cam.scale * factor, 0.14, 2.8);
+      const ratio = newScale / state.cam.scale;
+      if (state.camAnimId) {
+        cancelAnimationFrame(state.camAnimId);
+        state.camAnimId = null;
+      }
+      state.cam.x = px - (px - state.cam.x) * ratio;
+      state.cam.y = py - (py - state.cam.y) * ratio;
+      state.cam.scale = newScale;
+      applyCameraTransform();
+    }
+
+    function renderMapBreadcrumbs() {
+      const nav = document.getElementById("map-breadcrumbs");
+      if (!nav) return;
+      clearEl(nav);
+
+      if (!state.mapRoot) {
+        nav.appendChild(el("span", { class: "crumb-btn current", text: "LOYIHA" }));
+        return;
+      }
+
+      const chain = [];
+      let cur = state.selectedNodeId ? state.nodesById.get(state.selectedNodeId) : state.mapRoot;
+      let guard = 0;
+      while (cur && guard < 12) {
+        chain.unshift(cur);
+        cur = cur.parentId ? state.nodesById.get(cur.parentId) : null;
+        guard++;
+      }
+
+      chain.forEach((node, idx) => {
+        if (idx > 0) nav.appendChild(el("span", { class: "crumb-slash", text: "/", "aria-hidden": "true" }));
+        const label = node.kind === "phase" && node.number
+          ? "BOSQICH " + node.number
+          : truncateText(node.name, 22);
+        const btn = el("button", {
+          type: "button",
+          class: "crumb-btn" + (idx === chain.length - 1 ? " current" : ""),
+          text: label,
+          title: node.name,
+          onClick: () => focusMapOnNode(node.id, false)
+        });
+        nav.appendChild(btn);
+      });
+    }
+
+    function renderMapEmptyOverlay() {
+      const ov = document.getElementById("map-empty-overlay");
+      if (!ov) return;
+      if (state.mapRoot) {
+        ov.classList.add("hidden");
+        return;
+      }
+      ov.classList.remove("hidden");
+      const title = document.getElementById("map-empty-title");
+      const body = document.getElementById("map-empty-body");
+      const ep = document.getElementById("map-empty-endpoint");
+      const st = document.getElementById("map-empty-status");
+      const up = document.getElementById("map-empty-updated");
+
+      if (state.connMode === "offline") {
+        title.textContent = "OFLAYN · XARITA MA'LUMOTI YO'Q";
+        body.textContent = "Mahalliy progress serveriga ulanib bo'lmadi. Panel soxta tugunlar yoki foizlarsiz faol holda qolmoqda.";
+      } else if (state.connMode === "connecting") {
+        title.textContent = "MAHALLIY SERVERGA ULANMOQDA";
+        body.textContent = "Mahalliy progress backendidan loyihaning ierarxik tuzilmasi so'ralmoqda.";
+      } else {
+        title.textContent = "LOYIHA TUGUNLARI YUBORILMAGAN";
+        body.textContent = "Server javob berdi, biroq /api/map manzilidan ko'rsatish uchun ierarxik loyiha tugunlari kelmadi.";
+      }
+      const modeNames = { live: "jonli", polling: "polling", connecting: "ulanmoqda", offline: "oflayn" };
+      ep.textContent = "Manzil: " + API_BASE + "/api/map";
+      st.textContent = "Holat: " + (modeNames[state.connMode] || state.connMode) + (state.lastError ? " (" + state.lastError + ")" : "");
+      up.textContent = "Oxirgi muvaffaqiyatli yangilanish: " + (state.lastSuccessAt ? formatTime(state.lastSuccessAt) : "hech qachon");
+    }
+
+    function updateModeButtons() {
+      const ovBtn = document.getElementById("btn-mode-overview");
+      const dtBtn = document.getElementById("btn-mode-detailed");
+      if (ovBtn) ovBtn.classList.toggle("active", state.mapMode === "overview");
+      if (dtBtn) dtBtn.classList.toggle("active", state.mapMode === "detailed");
+    }
+
+    /* Map pointer pan & wheel zoom */
+    let dragging = false;
+    let dragMoved = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let camStartX = 0;
+    let camStartY = 0;
+
+    function initMapInteractions() {
+      const stage = document.getElementById("map-stage");
+      if (!stage) return;
+
+      stage.addEventListener("pointerdown", (ev) => {
+        if (ev.button !== 0 && ev.pointerType === "mouse") return;
+        if (ev.target.closest("button")) return;
+        dragging = true;
+        dragMoved = false;
+        dragStartX = ev.clientX;
+        dragStartY = ev.clientY;
+        camStartX = state.cam.x;
+        camStartY = state.cam.y;
+        stage.classList.add("dragging");
+        if (state.camAnimId) {
+          cancelAnimationFrame(state.camAnimId);
+          state.camAnimId = null;
+        }
+      });
+
+      window.addEventListener("pointermove", (ev) => {
+        if (!dragging) return;
+        const dx = ev.clientX - dragStartX;
+        const dy = ev.clientY - dragStartY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
+        state.cam.x = camStartX + dx;
+        state.cam.y = camStartY + dy;
+        applyCameraTransform();
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (!dragging) return;
+        dragging = false;
+        stage.classList.remove("dragging");
+        setTimeout(() => { dragMoved = false; }, 0);
+      });
+
+      stage.addEventListener("wheel", (ev) => {
+        ev.preventDefault();
+        const delta = ev.deltaY;
+        const intensity = ev.ctrlKey ? 0.01 : 0.0018;
+        const factor = Math.exp(-delta * intensity);
+        zoomAroundPoint(factor, ev.clientX, ev.clientY);
+      }, { passive: false });
+    }
+
+    /* ------------------------------------------------------------------
+       RENDERERS FOR TOPBAR, BANNER, OVERVIEW, LIST VIEWS, INSPECTOR
+    ------------------------------------------------------------------ */
+    function renderConnectionStatus() {
+      const glyph = document.getElementById("conn-glyph");
+      const label = document.getElementById("conn-label");
+      const backendEl = document.getElementById("top-backend-status");
+      const updatedEl = document.getElementById("top-last-updated");
+      const verifiedEl = document.getElementById("top-verified-pct");
+      const epEl = document.getElementById("sidebar-endpoint");
+
+      if (epEl) epEl.textContent = API_BASE;
+
+      glyph.className = "conn-glyph " + state.connMode;
+      const modeText = {
+        live: "JONLI · SSE",
+        polling: "POLLING",
+        connecting: "ULANMOQDA",
+        offline: "OFLAYN"
+      };
+      label.textContent = modeText[state.connMode] || "OFLAYN";
+
+      backendEl.textContent = state.backendStatus ? String(state.backendStatus).toUpperCase() : "—";
+      backendEl.classList.toggle("muted", !state.backendStatus || state.connMode === "offline");
+
+      if (state.lastSuccessAt) {
+        updatedEl.textContent = formatClock(state.lastSuccessAt) + (state.isStale ? " (eski)" : "");
+        updatedEl.classList.toggle("muted", state.isStale);
+      } else {
+        updatedEl.textContent = "Hech qachon";
+        updatedEl.classList.add("muted");
+      }
+
+      const vPct = state.progress && state.progress.summary ? state.progress.summary.verifiedPct : null;
+      verifiedEl.textContent = vPct !== null ? formatPct(vPct) : "—";
+
+      const meta = state.backendMeta;
+      if (meta && (meta.last_sync || meta.machine_status)) {
+        const si = document.getElementById("sidebar-stream-info");
+        if (si) {
+          const ag = meta.machine_status === "online" ? "LOCAL AGENT ONLINE" : "LOCAL AGENT OFFLINE";
+          const ls = meta.last_sync ? " | LAST SYNC " + String(meta.last_sync).slice(11, 19) + "Z" : "";
+          si.textContent = ag + ls;
+        }
+      }
+    }
+
+    function renderBanner() {
+      const banner = document.getElementById("state-banner");
+      const tag = document.getElementById("banner-tag");
+      const msg = document.getElementById("banner-message");
+      const meta = document.getElementById("banner-meta");
+      if (!banner) return;
+
+      if (state.connMode === "offline") {
+        banner.classList.add("visible");
+        tag.textContent = state.isStale ? "OFLAYN · ESKIRGAN NUSXA" : "OFLAYN";
+        msg.textContent = state.isStale
+          ? "Mahalliy progress serveriga ulanib bo'lmadi. Xotiradagi oxirgi nusxa ko'rsatilmoqda (jonli emas)."
+          : API_BASE + " bilan aloqa yo'q. Jonli loyiha ma'lumotlari yuklanmagan.";
+        meta.textContent = "Oxirgi yangilanish: " + (state.lastSuccessAt ? formatTime(state.lastSuccessAt) : "hech qachon");
+      } else {
+        banner.classList.remove("visible");
+      }
+    }
+
+    function buildFocusLocationEl(targetContainer, compact = false) {
+      clearEl(targetContainer);
+      const f = state.focus;
+
+      const rows = [
+        { k: "BOSQICH", v: f && f.phaseNumber ? "BOSQICH " + f.phaseNumber : (f && f.phaseName ? f.phaseName : null), sub: f && f.phaseNumber && f.phaseName ? f.phaseName : null },
+        { k: "MODUL", v: f ? f.moduleName : null },
+        { k: "FAYL", v: f ? f.filePath : null },
+        { k: "SIMVOL", v: f ? f.symbol : null },
+        { k: "QATORLAR", v: f ? f.lines : null },
+        { k: "OXIRGI BAJARILGAN", v: f ? f.lastCompleted : null },
+        { k: "JORIY VAZIFA", v: f ? f.currentTask : null, sub: f && f.taskId ? "ID: " + f.taskId : null },
+        { k: "KEYINGI HARAKAT", v: f ? f.nextAction : null }
+      ];
+      if (f && f.blocker) {
+        rows.push({ k: "BLOKLOVCHI", v: f.blocker });
+      }
+      if (!compact && f && f.updatedAt) {
+        rows.push({ k: "XABAR QILINGAN", v: formatTime(f.updatedAt) });
+      }
+
+      for (const r of rows) {
+        const valNode = el("div", null,
+          el("div", {
+            class: "loc-val" + (r.v ? "" : " missing"),
+            text: r.v || "Joylashuv xabar qilinmagan"
+          }),
+          r.sub ? el("div", { class: "loc-val sub", text: r.sub }) : null
+        );
+        targetContainer.appendChild(
+          el("div", { class: "loc-row" },
+            el("div", { class: "loc-key", text: r.k }),
+            valNode
+          )
+        );
+      }
+    }
+
+    function renderFocusUI() {
+      const ovBody = document.getElementById("overview-focus-body");
+      if (ovBody) buildFocusLocationEl(ovBody, false);
+
+      const copyBtn = document.getElementById("btn-focus-copy");
+      const mapBtn = document.getElementById("btn-focus-map");
+      const hasFile = Boolean(state.focus && state.focus.filePath);
+      const focusNodeId = findFocusNodeId();
+
+      if (copyBtn) copyBtn.disabled = !hasFile;
+      if (mapBtn) mapBtn.disabled = !focusNodeId;
+
+      if (state.inspectorTab === "location") renderInspector();
+    }
+
+    function renderTimeline(container, phases) {
+      clearEl(container);
+      if (!phases || phases.length === 0) {
+        container.appendChild(
+          el("div", { class: "empty-state" },
+            el("div", { class: "empty-state-title", text: "Bosqichlar ma'lumoti mavjud emas" }),
+            el("div", { class: "empty-state-text", text: "Mahalliy progress backendi bosqichlarni yuborganda, bu yerda yakunlangan, faol va bloklangan bosqichlar vaznli jarayon bilan ko'rsatiladi." })
+          )
+        );
+        return;
+      }
+
+      const strip = el("div", { class: "timeline-strip" });
+      for (const p of phases) {
+        const cls = "timeline-phase " + (p.status || "pending");
+        const countLabel = p.totalTasks !== null
+          ? ((p.verifiedTasks !== null ? p.verifiedTasks : (p.completedTasks ?? 0)) + "/" + p.totalTasks + (p.verifiedTasks !== null ? " tasd." : " tayyor"))
+          : "Vazifa soni yo'q";
+
+        const btn = el("button", {
+          type: "button",
+          class: cls,
+          onClick: () => {
+            const match = state.allNodes.find((n) => n.kind === "phase" && (n.id === p.id || n.number === p.number));
+            if (match) focusMapOnNode(match.id, true);
+            else showToast("Bosqich " + p.number + ": " + p.name);
+          }
+        },
+          el("div", { class: "timeline-phase-top" },
+            el("span", { text: "BOSQICH " + p.number }),
+            statusGlyph(p.status)
+          ),
+          el("div", { class: "timeline-phase-name", text: p.name, title: p.name }),
+          el("div", { class: "metric-bar" },
+            el("div", {
+              class: "metric-bar-fill" + (p.status === "verified" ? "" : " hatched"),
+              style: { width: (p.progressPct !== null ? p.progressPct : 0) + "%" }
+            })
+          ),
+          el("div", { class: "timeline-phase-meta" },
+            el("span", { text: p.progressPct !== null ? formatPct(p.progressPct) : "—" }),
+            el("span", { text: countLabel })
+          ),
+          p.blocker ? el("div", { class: "timeline-blocker", text: "BLOKLOVCHI: " + p.blocker }) : null
+        );
+        strip.appendChild(btn);
+      }
+      container.appendChild(strip);
+    }
+
+    function renderOverviewMetrics() {
+      const s = state.progress ? state.progress.summary : null;
+
+      function setMetric(idVal, idDet, idBar, pctVal, detailText) {
+        const vEl = document.getElementById(idVal);
+        const dEl = document.getElementById(idDet);
+        const bEl = document.getElementById(idBar);
+        if (vEl) {
+          vEl.textContent = pctVal !== null ? formatPct(pctVal) : "—";
+          vEl.classList.toggle("empty", pctVal === null);
+        }
+        if (dEl) dEl.textContent = detailText;
+        if (bEl) bEl.style.width = (pctVal !== null ? clamp(pctVal, 0, 100) : 0) + "%";
+      }
+
+      if (!s) {
+        setMetric("m-implemented", "m-implemented-detail", "m-implemented-bar", null, "Ma'lumot yo'q");
+        setMetric("m-tested", "m-tested-detail", "m-tested-bar", null, "Ma'lumot yo'q");
+        setMetric("m-verified", "m-verified-detail", "m-verified-bar", null, "Ma'lumot yo'q");
+        const rEl = document.getElementById("m-remaining");
+        const bEl = document.getElementById("m-blocked");
+        rEl.textContent = "—"; rEl.classList.add("empty");
+        bEl.textContent = "—"; bEl.classList.add("empty");
+        document.getElementById("m-remaining-detail").textContent = "Ma'lumot yo'q";
+        document.getElementById("m-blocked-detail").textContent = "Ma'lumot yo'q";
+        return;
+      }
+
+      setMetric(
+        "m-implemented", "m-implemented-detail", "m-implemented-bar",
+        s.implementedPct,
+        s.implementedTasks !== null && s.totalTasks !== null ? s.implementedTasks + " / " + s.totalTasks + " vazifa" : "Vaznli hisob"
+      );
+      setMetric(
+        "m-tested", "m-tested-detail", "m-tested-bar",
+        s.testedPct,
+        s.testedTasks !== null && s.totalTasks !== null ? s.testedTasks + " / " + s.totalTasks + " vazifa" : "Test qamrovi"
+      );
+      setMetric(
+        "m-verified", "m-verified-detail", "m-verified-bar",
+        s.verifiedPct,
+        s.verifiedTasks !== null && s.totalTasks !== null ? s.verifiedTasks + " / " + s.totalTasks + " tasdiqlangan" : "Faqat tasdiqlangan"
+      );
+
+      const remEl = document.getElementById("m-remaining");
+      remEl.textContent = s.remainingTasks !== null ? String(s.remainingTasks) : "—";
+      remEl.classList.toggle("empty", s.remainingTasks === null);
+      document.getElementById("m-remaining-detail").textContent = s.totalTasks !== null ? "jami " + s.totalTasks + " vazifadan" : "Vazifa soni";
+
+      const blkEl = document.getElementById("m-blocked");
+      blkEl.textContent = s.blockedTasks !== null ? String(s.blockedTasks) : "—";
+      blkEl.classList.toggle("empty", s.blockedTasks === null);
+      document.getElementById("m-blocked-detail").textContent = s.blockedTasks === 0 ? "Toza" : s.blockedTasks !== null ? "E'tibor talab etiladi" : "Ma'lumot yo'q";
+    }
+
+    function renderOverviewHierarchyCard() {
+      const statsEl = document.getElementById("overview-hierarchy-stats");
+      const miniEl = document.getElementById("overview-mini-map");
+      if (!statsEl || !miniEl) return;
+
+      clearEl(statsEl);
+      const countByKind = (k) => state.allNodes.filter((n) => n.kind === k).length;
+      const phases = state.progress ? state.progress.phases.length : countByKind("phase");
+      const modules = countByKind("module");
+      const files = countByKind("file");
+      const symbols = state.allNodes.filter((n) => ["class", "function", "method", "symbol"].includes(n.kind)).length;
+      const tasks = countByKind("task");
+
+      const rows = [
+        ["LOYIHA", state.mapRoot ? state.mapRoot.name : (state.progress && state.progress.summary.projectName) || "Xabar berilmagan"],
+        ["BOSQICHLAR", state.hasData ? String(phases) : "—"],
+        ["MODULLAR", state.mapRoot ? String(modules) : "—"],
+        ["FAYLLAR", state.mapRoot ? String(files) : "—"],
+        ["SIMVOL / VAZIFA", state.mapRoot ? (symbols + " / " + tasks) : "—"]
+      ];
+      for (const [k, v] of rows) {
+        statsEl.appendChild(
+          el("div", { class: "kv-row" },
+            el("div", { class: "kv-key", text: k }),
+            el("div", { class: "kv-val mono" + (v === "—" || v === "Xabar berilmagan" ? " muted" : ""), text: v })
+          )
+        );
+      }
+
+      clearEl(miniEl);
+      if (!state.mapRoot) {
+        miniEl.appendChild(
+          el("div", { style: { display: "flex", flexDirection: "column", gap: "6px", alignItems: "center" } },
+            el("span", { class: "mono", style: { fontSize: "11px", color: "var(--text-secondary)", letterSpacing: "0.1em" }, text: state.connMode === "offline" ? "OFLAYN" : "XARITA KUTILMOQDA" }),
+            el("span", { class: "mono", style: { fontSize: "10.5px", color: "var(--text-muted)" }, text: API_BASE + "/api/map" })
+          )
+        );
+        return;
+      }
+
+      // Crisp static overview SVG schematic matching actual phase nodes
+      const b = state.layout.bounds;
+      if (b && state.layout.nodes.length > 0) {
+        const svg = svgEl("svg", {
+          style: "width:100%;height:100%;display:block;"
+        });
+        svg.setAttribute("viewBox", (b.minX - 24) + " " + (b.minY - 24) + " " + (b.w + 48) + " " + (b.h + 48));
+        svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        for (const e of state.layout.edges) {
+          svg.appendChild(svgEl("path", { d: e.d, fill: "none", stroke: "rgba(255,255,255,0.28)", "stroke-width": 4 }));
+        }
+        const focusId = findFocusNodeId();
+        for (const it of state.layout.nodes) {
+          const isFocus = it.node.id === focusId;
+          svg.appendChild(svgEl("rect", {
+            x: it.x, y: it.y, width: it.w, height: it.h,
+            fill: isFocus || it.node.status === "verified" ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.16)",
+            stroke: "#f5f5f7",
+            "stroke-width": isFocus ? 6 : 2
+          }));
+        }
+        miniEl.appendChild(svg);
+      }
+    }
+
+    function renderPhasesView() {
+      const phases = state.progress ? state.progress.phases : [];
+      document.getElementById("phases-summary").textContent = phases.length + " bosqich";
+      document.getElementById("timeline-summary").textContent = phases.length > 0 ? phases.length + " ta bosqich xabar qilingan" : "Bosqichlar yuklanmagan";
+
+      renderTimeline(document.getElementById("overview-timeline"), phases);
+      renderTimeline(document.getElementById("phases-timeline"), phases);
+
+      const container = document.getElementById("phases-table-container");
+      clearEl(container);
+      if (phases.length === 0) return;
+
+      const tbody = el("tbody");
+      for (const p of phases) {
+        const tr = el("tr", {
+          onClick: () => {
+            const match = state.allNodes.find((n) => n.kind === "phase" && (n.id === p.id || n.number === p.number));
+            if (match) focusMapOnNode(match.id, true);
+          }
+        },
+          el("td", { class: "mono", text: p.number }),
+          el("td", null, el("div", { text: p.name }), p.blocker ? el("div", { class: "mono", style: { fontSize: "11px", color: "var(--text-secondary)", marginTop: "3px" }, text: "BLOKLOVCHI: " + p.blocker }) : null),
+          el("td", null, statusBadge(p.status)),
+          el("td", { class: "num", text: p.progressPct !== null ? formatPct(p.progressPct) : "—" }),
+          el("td", { class: "num", text: p.completedTasks !== null ? String(p.completedTasks) : "—" }),
+          el("td", { class: "num", text: p.verifiedTasks !== null ? String(p.verifiedTasks) : "—" }),
+          el("td", { class: "num", text: p.totalTasks !== null ? String(p.totalTasks) : "—" })
+        );
+        tbody.appendChild(tr);
+      }
+
+      container.appendChild(
+        el("div", { class: "data-table-wrap" },
+          el("table", { class: "data-table" },
+            el("thead", null,
+              el("tr", null,
+                el("th", { text: "#" }),
+                el("th", { text: "Bosqich" }),
+                el("th", { text: "Holat" }),
+                el("th", { class: "num", text: "Jarayon" }),
+                el("th", { class: "num", text: "Bajarilgan" }),
+                el("th", { class: "num", text: "Tasdiqlangan" }),
+                el("th", { class: "num", text: "Jami" })
+              )
+            ),
+            tbody
+          )
+        )
+      );
+    }
+
+    function renderModulesView() {
+      const modules = state.allNodes.filter((n) => n.kind === "module");
+      document.getElementById("modules-summary").textContent = modules.length + " modul";
+      const container = document.getElementById("modules-table-container");
+      clearEl(container);
+
+      if (modules.length === 0) {
+        container.appendChild(el("div", { class: "empty-state" },
+          el("div", { class: "empty-state-title", text: "Modullar yuklanmagan" }),
+          el("div", { class: "empty-state-text", text: "Modul tugunlari GET /api/map javob bergandan so'ng bu yerda ko'rinadi." })
+        ));
+        return;
+      }
+
+      const tbody = el("tbody");
+      for (const m of modules) {
+        const parent = m.parentId ? state.nodesById.get(m.parentId) : null;
+        const fileCount = m.children.filter((c) => c.kind === "file").length;
+        tbody.appendChild(
+          el("tr", { class: state.selectedNodeId === m.id ? "selected" : "", onClick: () => selectNode(m.id, true) },
+            el("td", { text: m.name }),
+            el("td", { class: "mono", style: { color: "var(--text-secondary)" }, text: parent ? (parent.number ? "BOSQICH " + parent.number : parent.name) : "—" }),
+            el("td", null, statusBadge(m.status)),
+            el("td", { class: "num", text: String(fileCount) }),
+            el("td", { class: "num", text: m.progressPct !== null ? formatPct(m.progressPct) : "—" }),
+            el("td", { class: "num", text: m.verifiedTasks !== null && m.totalTasks !== null ? m.verifiedTasks + "/" + m.totalTasks : "—" })
+          )
+        );
+      }
+
+      container.appendChild(el("div", { class: "data-table-wrap" },
+        el("table", { class: "data-table" },
+          el("thead", null, el("tr", null,
+            el("th", { text: "Modul" }),
+            el("th", { text: "Bosqich" }),
+            el("th", { text: "Holat" }),
+            el("th", { class: "num", text: "Fayllar" }),
+            el("th", { class: "num", text: "Jarayon" }),
+            el("th", { class: "num", text: "Tasdiqlangan" })
+          )),
+          tbody
+        )
+      ));
+    }
+
+    function renderFilesView() {
+      let files = state.allNodes.filter((n) => n.kind === "file");
+      const q = state.fileFilterText.trim().toLowerCase();
+      if (q) files = files.filter((f) => (f.filePath || f.name).toLowerCase().includes(q));
+      if (state.fileStatusFilter !== "all") {
+        files = files.filter((f) => f.status === state.fileStatusFilter);
+      }
+
+      document.getElementById("files-summary").textContent = files.length + " fayl";
+      const container = document.getElementById("files-table-container");
+      clearEl(container);
+
+      if (files.length === 0) {
+        container.appendChild(el("div", { class: "empty-state" },
+          el("div", { class: "empty-state-title", text: state.allNodes.some((n) => n.kind === "file") ? "Mos fayllar topilmadi" : "Fayllar yuklanmagan" }),
+          el("div", { class: "empty-state-text", text: "Fayl tugunlari va ularning simvollari GET /api/map javob berganda bu yerda ko'rinadi." })
+        ));
+        return;
+      }
+
+      const tbody = el("tbody");
+      for (const f of files) {
+        const symCount = f.children.filter((c) => ["class", "function", "method", "symbol"].includes(c.kind)).length;
+        tbody.appendChild(
+          el("tr", { class: state.selectedNodeId === f.id ? "selected" : "", onClick: () => selectNode(f.id, true) },
+            el("td", { class: "path-cell", text: f.filePath || f.name }),
+            el("td", null, statusBadge(f.status)),
+            el("td", { class: "num", text: String(symCount) }),
+            el("td", { class: "num", text: f.verifiedTasks !== null && f.totalTasks !== null ? f.verifiedTasks + "/" + f.totalTasks : "—" }),
+            el("td", null,
+              el("button", {
+                type: "button", class: "btn btn-sm", text: "Xarita",
+                onClick: (ev) => { ev.stopPropagation(); focusMapOnNode(f.id, true); }
+              })
+            )
+          )
+        );
+      }
+
+      container.appendChild(el("div", { class: "data-table-wrap" },
+        el("table", { class: "data-table" },
+          el("thead", null, el("tr", null,
+            el("th", { text: "Yo'l" }),
+            el("th", { text: "Holat" }),
+            el("th", { class: "num", text: "Simvollar" }),
+            el("th", { class: "num", text: "Tasdiqlangan" }),
+            el("th", { text: "Amal" })
+          )),
+          tbody
+        )
+      ));
+    }
+
+    function renderTestsView() {
+      const tests = state.testsList;
+      document.getElementById("tests-summary").textContent = tests.length + " yozuv";
+      const container = document.getElementById("tests-container");
+      clearEl(container);
+
+      if (tests.length === 0) {
+        container.appendChild(el("div", { class: "empty-state" },
+          el("div", { class: "empty-state-title", text: "Test dalillari yuborilmagan" }),
+          el("div", { class: "empty-state-text", text: "Test yozuvlari va tasdiqlash dalillari mahalliy backenddan kelgandan so'ng bu yerda ko'rsatiladi." })
+        ));
+        return;
+      }
+
+      const tbody = el("tbody");
+      for (const t of tests) {
+        tbody.appendChild(
+          el("tr", {
+            onClick: () => {
+              if (t.targetNodeId && state.nodesById.has(t.targetNodeId)) selectNode(t.targetNodeId, true);
+            }
+          },
+            el("td", { text: t.name }),
+            el("td", null, statusBadge(t.status)),
+            el("td", { class: "path-cell", text: t.filePath || "—" }),
+            el("td", { class: "mono", style: { fontSize: "11px", color: "var(--text-secondary)", maxWidth: "340px" }, text: t.evidence ? truncateText(t.evidence, 120) : "—" }),
+            el("td", { class: "mono", style: { fontSize: "11px", color: "var(--text-muted)", whiteSpace: "nowrap" }, text: t.updatedAt ? formatClock(t.updatedAt) : "—" })
+          )
+        );
+      }
+
+      container.appendChild(el("div", { class: "data-table-wrap" },
+        el("table", { class: "data-table" },
+          el("thead", null, el("tr", null,
+            el("th", { text: "Test / Vazifa" }),
+            el("th", { text: "Holat" }),
+            el("th", { text: "Fayl" }),
+            el("th", { text: "Dalil" }),
+            el("th", { text: "Yangilandi" })
+          )),
+          tbody
+        )
+      ));
+    }
+
+    function renderBlockersView() {
+      const list = state.blockersList;
+      document.getElementById("blockers-summary").textContent = list.length + " bloklovchi";
+      const container = document.getElementById("blockers-container");
+      clearEl(container);
+
+      if (list.length === 0) {
+        container.appendChild(el("div", { class: "empty-state" },
+          el("div", { class: "empty-state-title", text: state.hasData ? "Faol bloklovchilar yo'q" : "Bloklovchi ma'lumotlari yuklanmagan" }),
+          el("div", { class: "empty-state-text", text: "Backend xabar bergan bloklangan bosqichlar, vazifalar va bog'liqlik muammolari bu yerda ko'rsatiladi." })
+        ));
+        return;
+      }
+
+      const wrap = el("div", { class: "history-list" });
+      for (const b of list) {
+        wrap.appendChild(
+          el("div", { class: "history-row" },
+            el("div", { class: "history-head", style: { gridTemplateColumns: "110px minmax(0,1fr) auto" } },
+              statusBadge(b.status),
+              el("div", null,
+                el("div", { style: { fontSize: "12.5px", color: "var(--text-primary)" }, text: b.title }),
+                b.filePath ? el("div", { class: "path-cell", style: { marginTop: "2px" }, text: b.filePath }) : null,
+                b.details ? el("div", { style: { fontSize: "11.5px", color: "var(--text-secondary)", marginTop: "3px" }, text: b.details }) : null
+              ),
+              b.targetNodeId && state.nodesById.has(b.targetNodeId)
+                ? el("button", { type: "button", class: "btn btn-sm", text: "Fokus", onClick: () => focusMapOnNode(b.targetNodeId, true) })
+                : null
+            )
+          )
+        );
+      }
+      container.appendChild(wrap);
+    }
+
+    function buildHistoryList(events, limit) {
+      let filtered = events.slice();
+      if (state.historyTypeFilter !== "all") {
+        const tf = state.historyTypeFilter;
+        filtered = filtered.filter((e) => e.type.toLowerCase().includes(tf));
+      }
+      filtered.sort((a, b) => {
+        const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+        const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+        return state.historyNewestFirst ? tb - ta : ta - tb;
+      });
+      if (limit) filtered = filtered.slice(0, limit);
+
+      if (filtered.length === 0) {
+        return el("div", { class: "empty-state" },
+          el("div", { class: "empty-state-title", text: "Ish tarixi hodisalari yo'q" }),
+          el("div", { class: "empty-state-text", text: "GET /api/logs va jonli SSE oqimidan kelgan xronologik hodisalar bu yerda ko'rinadi." })
+        );
+      }
+
+      const list = el("div", { class: "history-list" });
+      for (const e of filtered) {
+        const row = el("div", { class: "history-row" });
+        const toggleBtn = el("button", {
+          type: "button",
+          class: "history-head",
+          onClick: () => row.classList.toggle("expanded")
+        },
+          el("span", { class: "history-time", text: e.timestamp ? formatTime(e.timestamp) : "—" }),
+          el("span", { class: "history-type", text: e.type.replace(/[._]/g, " ") }),
+          el("span", { class: "history-msg", text: e.message }),
+          el("span", { class: "mono", style: { fontSize: "10px", color: "var(--text-muted)" }, text: "TAFSILOT +" })
+        );
+        const detailBody = el("div", { class: "history-details", text: safeJsonPreview(e.details) });
+        row.appendChild(toggleBtn);
+        row.appendChild(detailBody);
+        list.appendChild(row);
+      }
+      return list;
+    }
+
+    function renderHistoryView() {
+      document.getElementById("history-summary").textContent = state.logs.length + " hodisa";
+      document.getElementById("btn-history-order").textContent = state.historyNewestFirst ? "Avval yangilari" : "Avval eskilari";
+
+      const ov = document.getElementById("overview-history");
+      clearEl(ov);
+      ov.appendChild(buildHistoryList(state.logs, 6));
+
+      const full = document.getElementById("history-container");
+      clearEl(full);
+      full.appendChild(buildHistoryList(state.logs, null));
+    }
+
+    function renderInspector() {
+      const body = document.getElementById("inspector-body");
+      if (!body) return;
+      clearEl(body);
+
+      const tabInsp = document.getElementById("tab-inspector");
+      const tabLoc = document.getElementById("tab-location");
+      tabInsp.classList.toggle("active", state.inspectorTab === "inspector");
+      tabInsp.setAttribute("aria-selected", String(state.inspectorTab === "inspector"));
+      tabLoc.classList.toggle("active", state.inspectorTab === "location");
+      tabLoc.setAttribute("aria-selected", String(state.inspectorTab === "location"));
+
+      if (state.inspectorTab === "location") {
+        const focusId = findFocusNodeId();
+        body.appendChild(
+          el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" } },
+            el("span", { class: "insp-kind", text: "JORIY ISH JOYLASHUVI" }),
+            el("div", { class: "insp-actions" },
+              el("button", {
+                type: "button", class: "btn btn-sm", text: "Yo'lni nusxalash",
+                disabled: !(state.focus && state.focus.filePath),
+                onClick: () => copyText(state.focus.filePath, "Yo'l nusxalandi")
+              }),
+              el("button", {
+                type: "button", class: "btn btn-sm btn-primary", text: "Fokus",
+                disabled: !focusId,
+                onClick: () => focusMapOnNode(focusId, true)
+              })
+            )
+          )
+        );
+        const locWrap = el("div", { class: "location-block" });
+        buildFocusLocationEl(locWrap, false);
+        body.appendChild(locWrap);
+        return;
+      }
+
+      // Node Inspector
+      const node = state.selectedNodeId ? state.nodesById.get(state.selectedNodeId) : null;
+      if (!node) {
+        body.appendChild(el("div", { class: "insp-kind", text: "TUGUN INSPEKTORI" }));
+        body.appendChild(el("div", { class: "insp-title", text: "Tugun tanlanmagan" }));
+        body.appendChild(el("p", {
+          style: { fontSize: "12px", color: "var(--text-secondary)", lineHeight: "1.55" },
+          text: state.mapRoot
+            ? "Holati, fayl yo'li, qatorlar diapazoni, bog'liqliklari va tasdiqlash dalillarini ko'rish uchun loyiha xaritasidan istalgan bosqich, modul, fayl, simvol yoki vazifani tanlang."
+            : "Jonli loyiha tugunlarini ko'rish uchun " + API_BASE + " manzilidagi mahalliy serverga ulaning."
+        }));
+        return;
+      }
+
+      body.appendChild(el("div", { class: "insp-kind", text: kindDisplayLabel(node.kind) + (node.number ? " · " + node.number : "") }));
+      body.appendChild(el("div", { class: "insp-title", text: node.name }));
+      body.appendChild(statusBadge(node.status));
+
+      const actions = el("div", { class: "insp-actions" },
+        el("button", {
+          type: "button", class: "btn btn-sm btn-primary", text: "Xaritada ko'rish",
+          onClick: () => focusMapOnNode(node.id, true)
+        }),
+        node.filePath ? el("button", {
+          type: "button", class: "btn btn-sm", text: "Yo'lni nusxalash",
+          onClick: () => copyText(node.filePath, "Yo'l nusxalandi")
+        }) : null
+      );
+      body.appendChild(actions);
+
+      // Honesty rule: never claim verified if status is not verified
+      const verificationText = node.isVerified
+        ? "TASDIQLANGAN"
+        : (node.verificationState ? statusDisplayLabel(normalizeStatus(node.verificationState)) : "TASDIQLANMAGAN");
+
+      const kv = el("div", { class: "kv-list" });
+      const addKv = (k, v, opts = {}) => {
+        kv.appendChild(
+          el("div", { class: "kv-row" },
+            el("div", { class: "kv-key", text: k }),
+            el("div", { class: "kv-val" + (opts.mono ? " mono" : "") + (!v ? " muted" : ""), text: v || "Xabar berilmagan" })
+          )
+        );
+      };
+
+      if (node.kind === "task") addKv("VAZIFA ID", node.taskId || node.id, { mono: true });
+      if (node.description) addKv("TAVSIF", node.description);
+      addKv("HOLAT", statusDisplayLabel(node.status), { mono: true });
+      addKv("BAJARILISH", node.completionState ? statusDisplayLabel(normalizeStatus(node.completionState)) : statusDisplayLabel(node.status), { mono: true });
+      addKv("TASDIQLASH", verificationText, { mono: true });
+      if (node.progressPct !== null && node.kind !== "task") addKv("JARAYON", formatPct(node.progressPct), { mono: true });
+      if (node.totalTasks !== null && node.kind !== "task") {
+        addKv("VAZIFALAR", (node.verifiedTasks !== null ? node.verifiedTasks : 0) + " tasd. / " + (node.completedTasks !== null ? node.completedTasks : 0) + " tayyor / " + node.totalTasks + " jami", { mono: true });
+      }
+      addKv("FAYL YO'LI", node.filePath, { mono: true });
+      addKv("SIMVOL", node.symbol, { mono: true });
+      addKv("QATORLAR", node.lines, { mono: true });
+      addKv("OXIRGI YANGILANISH", node.lastUpdated ? formatTime(node.lastUpdated) : null, { mono: true });
+      if (node.lastCompleted) addKv("OXIRGI BAJARILGAN", node.lastCompleted);
+      addKv("KEYINGI HARAKAT", node.nextAction);
+      if (node.blocker) addKv("BLOKLOVCHI", node.blocker);
+      if (node.dependencies.length > 0) addKv("BOG'LIQLIKLAR", node.dependencies.join(", "), { mono: true });
+      if (node.evidence) {
+        addKv("TEST DALILI", typeof node.evidence === "string" ? node.evidence : safeJsonPreview(node.evidence), { mono: true });
+      }
+
+      body.appendChild(kv);
+
+      if (node.children.length > 0) {
+        body.appendChild(el("div", { class: "insp-kind", style: { marginTop: "4px" }, text: "ICHKI ELEMENTLAR (" + node.children.length + ")" }));
+        const sl = el("div", { class: "sublist" });
+        for (const ch of node.children.slice(0, 60)) {
+          sl.appendChild(
+            el("button", {
+              type: "button", class: "sublist-item",
+              onClick: () => selectNode(ch.id, false)
+            },
+              el("span", { style: { display: "flex", alignItems: "center", gap: "8px", minWidth: "0" } },
+                statusGlyph(ch.status),
+                el("span", { class: "sublist-item-name", text: ch.name })
+              ),
+              el("span", { class: "mono", style: { fontSize: "10px", color: "var(--text-muted)", flexShrink: "0" }, text: kindDisplayLabel(ch.kind) })
+            )
+          );
+        }
+        body.appendChild(sl);
+      }
+    }
+
+    function renderNavCounts() {
+      const set = (id, val) => {
+        const node = document.getElementById(id);
+        if (node) node.textContent = val;
+      };
+      if (!state.hasData) {
+        ["overview", "map", "phases", "modules", "files", "tests", "blockers", "history"].forEach((k) => set("nav-count-" + k, "—"));
+        return;
+      }
+      set("nav-count-overview", state.progress && state.progress.summary.verifiedPct !== null ? formatPct(state.progress.summary.verifiedPct) : "—");
+      set("nav-count-map", String(state.allNodes.length));
+      set("nav-count-phases", String(state.progress ? state.progress.phases.length : state.allNodes.filter((n) => n.kind === "phase").length));
+      set("nav-count-modules", String(state.allNodes.filter((n) => n.kind === "module").length));
+      set("nav-count-files", String(state.allNodes.filter((n) => n.kind === "file").length));
+      set("nav-count-tests", String(state.testsList.length));
+      set("nav-count-blockers", String(state.blockersList.length));
+      set("nav-count-history", String(state.logs.length));
+    }
+
+    function renderAll(includeMap) {
+      renderConnectionStatus();
+      renderBanner();
+      renderNavCounts();
+      renderOverviewMetrics();
+      renderFocusUI();
+      renderPhasesView();
+      renderOverviewHierarchyCard();
+      renderModulesView();
+      renderFilesView();
+      renderTestsView();
+      renderBlockersView();
+      renderHistoryView();
+      renderInspector();
+      if (includeMap) renderMap();
+    }
+
+    function selectNode(nodeId, openInspectorOnMobile) {
+      if (!state.nodesById.has(nodeId)) return;
+      state.selectedNodeId = nodeId;
+      state.inspectorTab = "inspector";
+      if (openInspectorOnMobile && window.innerWidth <= 920) {
+        state.inspectorCollapsed = false;
+        updatePanelClasses();
+      }
+      renderMap();
+      renderInspector();
+    }
+
+    function setView(viewName) {
+      state.view = viewName;
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-view") === viewName);
+      });
+      document.querySelectorAll(".view-pane").forEach((pane) => {
+        pane.classList.toggle("active", pane.id === "view-" + viewName);
+      });
+      if (window.innerWidth <= 920) {
+        state.navCollapsed = true;
+        updatePanelClasses();
+      }
+      if (viewName === "map" && state.mapRoot) {
+        requestAnimationFrame(() => {
+          if (state.cam.scale === 1 && state.cam.x === 0 && state.cam.y === 0) fitMapToView(false);
+          else renderMap();
+        });
+      }
+    }
+
+    function updatePanelClasses() {
+      const ws = document.getElementById("workspace");
+      if (!ws) return;
+      ws.classList.toggle("nav-collapsed", state.navCollapsed);
+      ws.classList.toggle("inspector-collapsed", state.inspectorCollapsed);
+    }
+
+    /* ------------------------------------------------------------------
+       GLOBAL SEARCH (auto-navigates & focuses matching project node)
+    ------------------------------------------------------------------ */
+    function initSearch() {
+      const input = document.getElementById("global-search");
+      const clearBtn = document.getElementById("search-clear");
+      const resultsEl = document.getElementById("search-results");
+      if (!input || !resultsEl) return;
+
+      function updateSearch() {
+        const q = input.value.trim().toLowerCase();
+        clearBtn.classList.toggle("visible", q.length > 0);
+        clearEl(resultsEl);
+        if (!q) {
+          resultsEl.classList.remove("open");
+          return;
+        }
+        const matches = state.allNodes.filter((n) => {
+          const hay = [n.name, n.filePath, n.symbol, n.taskId, n.description, n.kind].filter(Boolean).join(" ").toLowerCase();
+          return hay.includes(q);
+        }).slice(0, 14);
+
+        if (matches.length === 0) {
+          resultsEl.appendChild(el("div", { class: "search-result-item" },
+            el("span", { class: "search-result-meta", text: state.mapRoot ? "Mos tugunlar topilmadi" : "Xarita ma'lumotlari yuklanmagan" })
+          ));
+        } else {
+          for (const m of matches) {
+            resultsEl.appendChild(
+              el("button", {
+                type: "button",
+                class: "search-result-item",
+                onClick: () => {
+                  resultsEl.classList.remove("open");
+                  focusMapOnNode(m.id, true);
+                }
+              },
+                el("span", { class: "search-result-title", text: m.name }),
+                el("span", { class: "search-result-meta", text: kindDisplayLabel(m.kind) + (m.filePath ? " · " + m.filePath : "") + (m.lines ? " · Q" + m.lines : "") })
+              )
+            );
+          }
+        }
+        resultsEl.classList.add("open");
+      }
+
+      input.addEventListener("input", updateSearch);
+      input.addEventListener("focus", updateSearch);
+      input.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          const first = resultsEl.querySelector("button.search-result-item");
+          if (first) first.click();
+        } else if (ev.key === "Escape") {
+          resultsEl.classList.remove("open");
+          input.blur();
+        }
+      });
+      clearBtn.addEventListener("click", () => {
+        input.value = "";
+        updateSearch();
+        input.focus();
+      });
+      document.addEventListener("click", (ev) => {
+        if (!ev.target.closest(".sidebar-search")) resultsEl.classList.remove("open");
+      });
+    }
+
+    /* ------------------------------------------------------------------
+       WIRE EVENTS & STARTUP
+    ------------------------------------------------------------------ */
+    function initEvents() {
+      // Collapse panels by default on narrow viewports
+      if (window.innerWidth <= 920) {
+        state.navCollapsed = true;
+        state.inspectorCollapsed = true;
+        updatePanelClasses();
+      }
+
+      document.getElementById("btn-toggle-nav").addEventListener("click", () => {
+        state.navCollapsed = !state.navCollapsed;
+        updatePanelClasses();
+      });
+      document.getElementById("btn-toggle-inspector").addEventListener("click", () => {
+        state.inspectorCollapsed = !state.inspectorCollapsed;
+        updatePanelClasses();
+      });
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.getAttribute("data-view")));
+      });
+      document.querySelectorAll("[data-jump-view]").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.getAttribute("data-jump-view")));
+      });
+
+      document.getElementById("btn-refresh").addEventListener("click", () => refreshAll(true));
+      document.getElementById("banner-retry").addEventListener("click", () => refreshAll(true));
+      document.getElementById("map-empty-retry").addEventListener("click", () => refreshAll(true));
+
+      document.getElementById("btn-open-map").addEventListener("click", () => setView("map"));
+      document.getElementById("btn-focus-copy").addEventListener("click", () => {
+        if (state.focus && state.focus.filePath) copyText(state.focus.filePath, "Yo'l nusxalandi");
+      });
+      document.getElementById("btn-focus-map").addEventListener("click", () => {
+        const id = findFocusNodeId();
+        if (id) focusMapOnNode(id, true);
+        else showToast("Fokus joylashuvi xaritada topilmadi");
+      });
+
+      // Map toolbar
+      document.getElementById("btn-mode-overview").addEventListener("click", () => {
+        state.mapMode = "overview";
+        updateModeButtons();
+        rebuildMapLayout();
+        fitMapToView(true);
+      });
+      document.getElementById("btn-mode-detailed").addEventListener("click", () => {
+        state.mapMode = "detailed";
+        updateModeButtons();
+        rebuildMapLayout();
+        fitMapToView(true);
+      });
+      document.getElementById("btn-zoom-in").addEventListener("click", () => zoomAroundPoint(1.25));
+      document.getElementById("btn-zoom-out").addEventListener("click", () => zoomAroundPoint(0.8));
+      document.getElementById("btn-map-fit").addEventListener("click", () => fitMapToView(true));
+      document.getElementById("btn-map-reset").addEventListener("click", () => resetMapView());
+      document.getElementById("btn-map-focus").addEventListener("click", () => {
+        const id = state.selectedNodeId || findFocusNodeId();
+        if (id) focusMapOnNode(id, false);
+        else showToast("Fokuslash uchun tugun tanlang");
+      });
+
+      // Inspector tabs
+      document.getElementById("tab-inspector").addEventListener("click", () => {
+        state.inspectorTab = "inspector";
+        renderInspector();
+      });
+      document.getElementById("tab-location").addEventListener("click", () => {
+        state.inspectorTab = "location";
+        renderInspector();
+      });
+
+      // Files filter
+      document.getElementById("files-filter").addEventListener("input", (ev) => {
+        state.fileFilterText = ev.target.value;
+        renderFilesView();
+      });
+      document.querySelectorAll("#files-status-filter button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#files-status-filter button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.fileStatusFilter = btn.getAttribute("data-status");
+          renderFilesView();
+        });
+      });
+
+      // History filter & sort
+      document.getElementById("btn-history-order").addEventListener("click", () => {
+        state.historyNewestFirst = !state.historyNewestFirst;
+        renderHistoryView();
+      });
+      document.querySelectorAll("#history-type-filter button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#history-type-filter button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.historyTypeFilter = btn.getAttribute("data-type");
+          renderHistoryView();
+        });
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener("keydown", (ev) => {
+        const inInput = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement && document.activeElement.tagName);
+        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") {
+          ev.preventDefault();
+          state.navCollapsed = false;
+          updatePanelClasses();
+          document.getElementById("global-search").focus();
+          return;
+        }
+        if (inInput) return;
+        if (ev.key === "/") {
+          ev.preventDefault();
+          state.navCollapsed = false;
+          updatePanelClasses();
+          document.getElementById("global-search").focus();
+        } else if (state.view === "map") {
+          if (ev.key === "+" || ev.key === "=") zoomAroundPoint(1.22);
+          else if (ev.key === "-") zoomAroundPoint(0.82);
+          else if (ev.key === "0") fitMapToView(true);
+          else if (ev.key.toLowerCase() === "r") resetMapView();
+        }
+      });
+
+      initMapInteractions();
+      initSearch();
+    }
+
+    // Boot
+    initEvents();
+    renderAll(true);
+    refreshAll(false);
+  })();
+  </script>
+</body>
+</html>
