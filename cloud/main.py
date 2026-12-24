@@ -364,9 +364,7 @@ PROJECT_OBLIGATIONS = """KEQING — INTELLIGENT DESKTOP COMPANION loyihasining m
 7. Progress tizimi: .project/PROJECT_MAP.json, progress.json (haqiqiy vazifa daraxtidan hisoblangan foiz, sun'iy foiz taqiqlangan), PROJECT_STATE.md, NEXT_STEP.md, WORK_LOG.md; lokal read-only tracker 127.0.0.1:8766; Render kuzatuv sayti faqat ish jarayonini ko'rsatadi.
 8. Qo'shimcha (foydalanuvchi talabi): ekranda Electron+Three.js kompanion ko'rinishi, bulutsimon o'zbekcha tarjima pufagi, yaponcha ovoz, oddiy suhbat va buyruqlar, Telegram va ixtiyoriy ilovalarni ochish."""
 
-ASK_MODEL_CHOICES = [
-    "gemini-3.6-flash", "gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest",
-]
+ASK_MODEL_CHOICES = ["gemini-3.6-flash"]
 
 
 class AskPayload(BaseModel):
@@ -424,7 +422,7 @@ def deterministic_answer(question: str) -> str:
             "Savolingizni foiz, qolgan ishlar, bajarilgan ishlar, xavfsizlik yoki arxitektura bo'yicha aniqroq bering.")
 
 
-def provider_call(url: str, headers: Dict[str, str], body: Dict[str, Any], timeout: int = 25) -> str:
+def provider_call(url: str, headers: Dict[str, str], body: Dict[str, Any], timeout: int = 24) -> str:
     req = urllib.request.Request(
         url, data=json.dumps(body).encode("utf-8"),
         headers={"Content-Type": "application/json", **headers}, method="POST",
@@ -440,38 +438,50 @@ def provider_call(url: str, headers: Dict[str, str], body: Dict[str, Any], timeo
 async def ask_ai(question: str) -> Dict[str, Any]:
     system = PROJECT_OBLIGATIONS + "\n\nJORIY LOYIHA MA'LUMOTLARI (faqat shunga asoslanib javob bering):\n" + build_project_context()
     prompt = f"{system}\n\nFOYDALANUVCHI SAVOLI: {question}\nJAVOB (o'zbekcha, qisqa va aniq, faktlarga asoslangan):"
+    jobs: List[tuple] = []
     gemini_key = os.getenv("GEMINI_KEY", "").strip()
     if gemini_key:
         for model in ASK_MODEL_CHOICES:
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-                ans = await asyncio.to_thread(provider_call, url, {}, {"contents": [{"parts": [{"text": prompt}]}]})
-                if ans:
-                    return {"ok": True, "provider": f"gemini/{model}", "answer": ans}
-            except Exception:
-                continue
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
+            jobs.append((f"gemini/{model}", url, {}, {"contents": [{"parts": [{"text": prompt}]}]}))
     openrouter_key = os.getenv("OPENROUTER_KEY", "").strip()
     if openrouter_key:
-        try:
-            ans = await asyncio.to_thread(provider_call, "https://openrouter.ai/api/v1/chat/completions",
-                {"Authorization": "Bearer " + openrouter_key},
-                {"model": "openrouter/free", "messages": [{"role": "system", "content": system},
-                 {"role": "user", "content": question}]})
-            if ans:
-                return {"ok": True, "provider": "openrouter/free", "answer": ans}
-        except Exception:
-            pass
+        jobs.append(("openrouter/free", "https://openrouter.ai/api/v1/chat/completions",
+                     {"Authorization": "Bearer " + openrouter_key},
+                     {"model": "openrouter/free", "messages": [{"role": "system", "content": system},
+                      {"role": "user", "content": question}]}))
     zai_key = os.getenv("ZAI_KEY", "").strip()
     if zai_key:
+        jobs.append(("zai/glm-4.5-flash", "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+                     {"Authorization": "Bearer " + zai_key},
+                     {"model": "glm-4.5-flash", "messages": [{"role": "system", "content": system},
+                      {"role": "user", "content": question}]}))
+    if not jobs:
+        return {"ok": True, "provider": "local-project-facts", "answer": deterministic_answer(question)}
+
+    async def call(name: str, url: str, headers: Dict[str, str], body: Dict[str, Any]):
         try:
-            ans = await asyncio.to_thread(provider_call, "https://open.bigmodel.cn/api/paas/v4/chat/completions",
-                {"Authorization": "Bearer " + zai_key},
-                {"model": "glm-4.5-flash", "messages": [{"role": "system", "content": system},
-                 {"role": "user", "content": question}]})
+            ans = await asyncio.to_thread(provider_call, url, headers, body)
             if ans:
-                return {"ok": True, "provider": "zai/glm-4.5-flash", "answer": ans}
+                return name, ans
         except Exception:
-            pass
+            return None
+        return None
+
+    tasks = [asyncio.create_task(call(*j)) for j in jobs]
+    try:
+        done, _ = await asyncio.wait(tasks, timeout=28, return_when=asyncio.FIRST_COMPLETED)
+        for t in done:
+            res = t.result()
+            if res:
+                for other in tasks:
+                    if other is not t:
+                        other.cancel()
+                return {"ok": True, "provider": res[0], "answer": res[1]}
+    finally:
+        for t in tasks:
+            if not t.done():
+                t.cancel()
     return {"ok": True, "provider": "local-project-facts", "answer": deterministic_answer(question)}
 
 
