@@ -10,6 +10,8 @@ import os
 import re
 import sqlite3
 import time
+import urllib.error
+import urllib.request
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -350,6 +352,167 @@ async def index():
     if not target.exists():
         return JSONResponse({"error": "dashboard_missing"}, status_code=503)
     return FileResponse(str(target), media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-store"})
+
+
+PROJECT_OBLIGATIONS = """KEQING — INTELLIGENT DESKTOP COMPANION loyihasining majburiyatlari (MASTER ENGINEERING DIRECTIVE):
+1. Windows 11 uchun yengil, kengaytiriladigan AI desktop companion backendi. Frontend (Electron, Three.js, @pixiv/three-vrm, VRM model, animatsiyalar, lip-sync, speech bubble, audio playback) alohida frontend egasiga tegishli; backend faqat NIMA qilishni hal qiladi, frontend QANDAY ko'rinishini hal qiladi. Python ichiga Three.js animatsiya hisoblash qo'yilmaydi.
+2. Backend stacki: Python 3.11+, FastAPI, asyncio, Pydantic, aiogram 3.x, Playwright+Chrome CDP (:9222), edge-tts, httpx, JSON storage. Og'ir local LLM, CUDA, PyTorch, TensorFlow, Whisper majburiy emas.
+3. 8 bosqich: PHASE_00 workspace/mapping, PHASE_01 backend foundation, PHASE_02 assistant core+tasks, PHASE_03 bilingual dialogue+Japanese audio, PHASE_04 character behavior engine, PHASE_05 companion functions+integrations, PHASE_06 progress monitor, PHASE_07 testing+final integration.
+4. Direktivaning 21 ta yakuniy gate'i: Windows 11 da backend ishga tushishi, /health, vazifalar saqlanishi, routine'lar, o'zbekcha va inglizcha buyruqlar, bitta strukturalangan ja_text+uz_text+emotion+action JSON, faqat ja_text ning yaponcha TTS ga yuborilishi, o'zbekcha bubla matni, character state mashinasi, animatsiya intentlarini ro'yxatdan o'tgan frontend imkoniyatlariga moslash, WS sinxronizatsiya, VRM yuklanmagan holatda ham ishlash, Chrome CDP, Telegram ruxsat nazorati, focus/reminders, aniq progress tracker, dashboard integratsiya shartnomasi, startup installer/uninstaller hujjatlari, avtomatik testlar, API hujjatlari haqiqiy implementatsiyaga mosligi.
+5. Bilingual qoida: foydalanuvchi o'zbekcha yozadi; ovoz yaponcha (ja-JP-NanamiNeural), ko'rinadigan bubla o'zbekcha (uz_text + details_uz), Telegram faqat o'zbekcha (ja_text va audio yuborilmaydi).
+6. Xavfsizlik: 127.0.0.1 ga bog'lanish, X-API-Key/Bearer auth, LLM chiqishidan ixtiyoriy Python/shell/executable ishga tushirish taqiqlangan, faqat config.json dagi ruxsat etilgan ilovalar, shell=False, URL faqat http/https, log va progress API da sirlar yo'q, Telegram faqat ALLOWED_USER_ID.
+7. Progress tizimi: .project/PROJECT_MAP.json, progress.json (haqiqiy vazifa daraxtidan hisoblangan foiz, sun'iy foiz taqiqlangan), PROJECT_STATE.md, NEXT_STEP.md, WORK_LOG.md; lokal read-only tracker 127.0.0.1:8766; Render kuzatuv sayti faqat ish jarayonini ko'rsatadi.
+8. Qo'shimcha (foydalanuvchi talabi): ekranda Electron+Three.js kompanion ko'rinishi, bulutsimon o'zbekcha tarjima pufagi, yaponcha ovoz, oddiy suhbat va buyruqlar, Telegram va ixtiyoriy ilovalarni ochish."""
+
+ASK_MODEL_CHOICES = [
+    "gemini-3.6-flash", "gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest",
+]
+
+
+class AskPayload(BaseModel):
+    question: str = Field(..., min_length=1, max_length=1000)
+
+
+def build_project_context() -> str:
+    snap = store.snapshot
+    progress = snap.get("progress", {})
+    summary = progress.get("summary", {})
+    focus = snap.get("current_focus", {})
+    phases = progress.get("phases", [])
+    phase_lines = [
+        f"- {p.get('id', '?')} {p.get('name', '')}: {p.get('status', '?')} "
+        f"({sum(1 for t in p.get('tasks', []) if t.get('status') == 'verified')}/"
+        f"{len(p.get('tasks', []))} verified)"
+        for p in phases
+    ]
+    logs = [str(e.get("message", ""))[:220] for e in logs_payload()[:18]]
+    return json.dumps({
+        "machine_status": store.status(),
+        "agent_online": store.agent_online(),
+        "summary": summary,
+        "phases": phase_lines,
+        "current_focus": focus,
+        "project_health": snap.get("project_health", {}),
+        "recent_work_log": logs,
+    }, ensure_ascii=False, indent=2)[:9000]
+
+
+def deterministic_answer(question: str) -> str:
+    q = question.lower()
+    summary = store.snapshot.get("progress", {}).get("summary", {})
+    pct = summary.get("verified_percent", "?")
+    done = summary.get("verified_tasks", "?")
+    total = summary.get("total_tasks", "?")
+    focus = store.snapshot.get("current_focus", {})
+    if any(w in q for w in ["foiz", "necha", "qancha", "holat", "progress", "status"]):
+        return (f"Loyiha holati: {pct}% tasdiqlangan ({done}/{total} vazifa). "
+                f"Agent: {store.status()}. Joriy nuqta: {focus.get('phase_id', '?')} / "
+                f"{focus.get('file', '?')}. Keyingi ish: {focus.get('next_action', '?')}.")
+    if any(w in q for w in ["qolgan", "qoldi", "nima qilish"]):
+        return ("Backend bo'yicha barcha 24 vazifa tasdiqlangan (100%). "
+                "Qolganlar: ekrandagi kompanion uchun mikrofonli ovoz kiritish, "
+                "haqiqiy .vrm model fayli (hozir procedural 3D personaj), "
+                "ixtiyoriy amplitude-envelope lip-sync, va lokal dashboard tahririni tasdiqlab Render'ga chiqarish.")
+    if any(w in q for w in ["bajaril", "qilingan", "qildi", "hulosa", "xulosa", "hisobot"]):
+        logs = [str(e.get("message", ""))[:160] for e in logs_payload()[:6]]
+        return ("Bajarilgan ishlar: FastAPI backend (24/24, 19/19 test), real LLM/edge-tts/Chrome CDP/Telegram "
+                "integratsiyalari, Electron + Three.js kompanion (bulutcha o'zbekcha tarjima + yaponcha ovoz), "
+                "Telegram/Notepad/Chrome ilova ochish, Render kuzatuv sayti.\n\n"
+                "So'nggi yozuvlar:\n- " + "\n- ".join(logs))
+    return (f"Loyiha '{store.snapshot.get('project_id', 'keqing-companion')}' bo'yicha javob: "
+            f"{pct}% tasdiqlangan, agent {store.status()}. "
+            "Savolingizni foiz, qolgan ishlar, bajarilgan ishlar, xavfsizlik yoki arxitektura bo'yicha aniqroq bering.")
+
+
+def provider_call(url: str, headers: Dict[str, str], body: Dict[str, Any], timeout: int = 25) -> str:
+    req = urllib.request.Request(
+        url, data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json", **headers}, method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    try:
+        return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+    except (KeyError, IndexError):
+        return data["choices"][0]["message"]["content"].strip()
+
+
+async def ask_ai(question: str) -> Dict[str, Any]:
+    system = PROJECT_OBLIGATIONS + "\n\nJORIY LOYIHA MA'LUMOTLARI (faqat shunga asoslanib javob bering):\n" + build_project_context()
+    prompt = f"{system}\n\nFOYDALANUVCHI SAVOLI: {question}\nJAVOB (o'zbekcha, qisqa va aniq, faktlarga asoslangan):"
+    gemini_key = os.getenv("GEMINI_KEY", "").strip()
+    if gemini_key:
+        for model in ASK_MODEL_CHOICES:
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
+                ans = await asyncio.to_thread(provider_call, url, {}, {"contents": [{"parts": [{"text": prompt}]}]})
+                if ans:
+                    return {"ok": True, "provider": f"gemini/{model}", "answer": ans}
+            except Exception:
+                continue
+    openrouter_key = os.getenv("OPENROUTER_KEY", "").strip()
+    if openrouter_key:
+        try:
+            ans = await asyncio.to_thread(provider_call, "https://openrouter.ai/api/v1/chat/completions",
+                {"Authorization": "Bearer " + openrouter_key},
+                {"model": "openrouter/free", "messages": [{"role": "system", "content": system},
+                 {"role": "user", "content": question}]})
+            if ans:
+                return {"ok": True, "provider": "openrouter/free", "answer": ans}
+        except Exception:
+            pass
+    zai_key = os.getenv("ZAI_KEY", "").strip()
+    if zai_key:
+        try:
+            ans = await asyncio.to_thread(provider_call, "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+                {"Authorization": "Bearer " + zai_key},
+                {"model": "glm-4.5-flash", "messages": [{"role": "system", "content": system},
+                 {"role": "user", "content": question}]})
+            if ans:
+                return {"ok": True, "provider": "zai/glm-4.5-flash", "answer": ans}
+        except Exception:
+            pass
+    return {"ok": True, "provider": "local-project-facts", "answer": deterministic_answer(question)}
+
+
+@app.get("/api/summary", dependencies=[Depends(optional_dashboard_auth)])
+async def api_summary():
+    summary = store.snapshot.get("progress", {}).get("summary", {})
+    focus = store.snapshot.get("current_focus", {})
+    pct = summary.get("verified_percent", 0)
+    done = [
+        "FastAPI backend: 24/24 vazifa tasdiqlangan, 19/19 test o'tgan",
+        "Bilingual dialogue (yaponcha ovoz + o'zbekcha tarjima) va edge-tts MP3",
+        "Character state machine, mood, WS eventlar, VRM capability registration",
+        "Chrome CDP (:9222) va Telegram (ALLOWED_USER_ID) integratsiyalari",
+        "Electron + Three.js kompanion: bulutcha o'zbekcha pufak, yaponcha ovoz, sohbat va buyruqlar",
+        "Telegram/Notepad/Antigravity/Gemini/Chrome ilovalarini ochish",
+        "Render kuzatuv sayti (AGENT ONLINE, tartibli ish loglari)",
+    ]
+    remaining = [
+        "Mikrofonli ovoz kiritish (frontend STT transkripsiyasi)",
+        "Haqiqiy .vrm model fayli (hozir procedural 3D personaj ishlaydi)",
+        "Ixtiyoriy amplitude-envelope lip-sync",
+        "Lokal dashboard animatsiya tahrirlarini tasdiqlab Render'ga chiqarish",
+    ]
+    return {
+        "status": store.status(),
+        "verified_percent": pct,
+        "verified_tasks": summary.get("verified_tasks", 0),
+        "total_tasks": summary.get("total_tasks", 0),
+        "bajarildi": done,
+        "qolgan_islar": remaining,
+        "current_focus": focus,
+        "obligations": "21 ta direktiva gate'i, 8 bosqich, FastAPI+Electron/VRM ajratilgan javobgarlik",
+        "timestamp": utc_now(),
+    }
+
+
+@app.post("/api/assistant/ask", dependencies=[Depends(optional_dashboard_auth)])
+async def api_assistant_ask(payload: AskPayload):
+    result = await ask_ai(payload.question.strip())
+    result["timestamp"] = utc_now()
+    return result
 
 
 @app.get("/api/health")

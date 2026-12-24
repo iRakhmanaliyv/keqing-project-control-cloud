@@ -1591,10 +1591,219 @@
       animation: pulseBorder 600ms var(--ease);
     }
 
+    @keyframes bootDrop {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bootSlide {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes bootRise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes paneEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes rectReveal {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes edgeReveal {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes sweepScan {
+      0% { opacity: 0; transform: translateX(-110%); }
+      30% { opacity: 0.55; }
+      100% { opacity: 0; transform: translateX(110%); }
+    }
+
+    @keyframes connPulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.28); }
+      50% { opacity: 0.55; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0); }
+    }
+
+    @keyframes markTurn {
+      from { opacity: 0; transform: rotate(-90deg) scale(0.8); }
+      to { opacity: 1; transform: rotate(0deg) scale(1); }
+    }
+
+    @keyframes valueIn {
+      from { opacity: 0.4; transform: translateY(2px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes overlayIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .topbar {
+      animation: bootDrop 420ms var(--ease) both;
+    }
+
+    .brand-mark {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: markTurn 560ms var(--ease) both;
+    }
+
+    .sidebar {
+      animation: bootSlide 460ms var(--ease) both;
+    }
+
+    .inspector {
+      animation: bootDrop 520ms var(--ease) 80ms both;
+    }
+
+    .nav-item {
+      animation: bootSlide 360ms var(--ease) both;
+      animation-delay: calc(90ms + var(--i, 0) * 36ms);
+    }
+
+    .nav-item.active::before,
+    .inspector-tab.active::after,
+    .segmented button.active::after {
+      transition: transform 240ms var(--ease), opacity 240ms var(--ease);
+    }
+
+    .metric-cell {
+      animation: bootRise 440ms var(--ease) both;
+      animation-delay: calc(120ms + var(--i, 0) * 55ms);
+      transition: background-color 180ms var(--ease);
+    }
+
+    .metric-cell:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .metric-value.changed {
+      animation: valueIn 260ms var(--ease);
+    }
+
+    .panel,
+    .section-head,
+    .map-toolbar {
+      animation: bootRise 480ms var(--ease) both;
+      animation-delay: calc(160ms + var(--i, 0) * 60ms);
+    }
+
+    .panel {
+      transition: border-color 180ms var(--ease);
+    }
+
+    .panel:hover {
+      border-color: var(--line-strong);
+    }
+
+    .view-pane.active {
+      animation: paneEnter 300ms var(--ease) both;
+    }
+
+    .timeline-phase {
+      transition: transform 180ms var(--ease), border-color 180ms var(--ease), background-color 180ms var(--ease);
+    }
+
+    .timeline-phase:hover {
+      transform: translateY(-2px);
+    }
+
+    .data-table tbody tr,
+    .history-row,
+    .sublist-item {
+      animation: bootRise 280ms var(--ease) both;
+      animation-delay: calc(var(--i, 0) * 22ms);
+    }
+
+    .data-table tbody tr:hover,
+    .history-row:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .btn,
+    .segmented button,
+    .inspector-tab,
+    .nav-item {
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn:active,
+    .segmented button:active {
+      transform: translateY(1px);
+    }
+
+    .search-results.open {
+      animation: overlayIn 200ms var(--ease) both;
+    }
+
+    .state-banner.visible {
+      animation: bootDrop 280ms var(--ease) both;
+    }
+
+    .map-empty-card {
+      animation: overlayIn 320ms var(--ease) both;
+    }
+
+    .toast.visible {
+      animation: overlayIn 220ms var(--ease) both;
+    }
+
+    .inspector-body > * {
+      animation: paneEnter 220ms var(--ease) both;
+    }
+
+    .conn-glyph.live,
+    .conn-glyph.polling {
+      animation: connPulse 2.4s ease-in-out infinite;
+    }
+
+    .map-node,
+    .map-group-rect,
+    .map-edge {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .map-group-rect.reveal {
+      animation: rectReveal 520ms var(--ease) both;
+      animation-delay: var(--d, 0ms);
+    }
+
+    .map-edge.reveal {
+      animation: edgeReveal 480ms var(--ease) both;
+      animation-delay: var(--d, 0ms);
+    }
+
+    .map-node.reveal {
+      animation: rectReveal 460ms var(--ease) both;
+      animation-delay: var(--d, 0ms);
+    }
+
+    .map-stage.scanning::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09) 50%, transparent);
+      width: 45%;
+      animation: sweepScan 900ms var(--ease) both;
+      z-index: 3;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
       }
     }
 
@@ -1723,7 +1932,7 @@
           <span id="top-verified-pct" class="meta-value strong">—</span>
         </div>
 
-        <button id="btn-refresh" class="btn" type="button" title="Mahalliy serverdan ma'lumotlarni yangilash">
+        <button id="btn-refresh" class="btn" type="button" title="Yangilash">
           <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
             <path d="M12 7a5 5 0 1 1-1.46-3.54"></path>
             <polyline points="12 1.5 12 4.5 9 4.5"></polyline>
@@ -1792,16 +2001,16 @@
         </nav>
 
         <div class="sidebar-footer">
-          <div class="meta-label">Mahalliy Manzil</div>
-          <div id="sidebar-endpoint" class="endpoint-line">cloud endpoint</div>
-          <div id="sidebar-stream-info" class="endpoint-line" style="color: var(--text-muted);">Oqim: kutilmoqda</div>
-          <div class="legend-grid" aria-label="Holat izohi">
+          <div class="meta-label">Manzil</div>
+          <div id="sidebar-endpoint" class="endpoint-line">—</div>
+          <div id="sidebar-stream-info" class="endpoint-line" style="color: var(--text-muted);">Kutilmoqda</div>
+          <div class="legend-grid" aria-label="Holatlar">
             <div class="legend-item"><span class="st-glyph verified"></span><span>Tasdiqlangan</span></div>
-            <div class="legend-item"><span class="st-glyph tested"></span><span>Sinovdan o'tgan</span></div>
+            <div class="legend-item"><span class="st-glyph tested"></span><span>Sinovdan</span></div>
             <div class="legend-item"><span class="st-glyph implemented"></span><span>Bajarilgan</span></div>
-            <div class="legend-item"><span class="st-glyph in_progress"></span><span>Jarayonda</span></div>
+            <div class="legend-item"><span class="st-glyph in_progress"></span><span>Faol</span></div>
             <div class="legend-item"><span class="st-glyph pending"></span><span>Kutilmoqda</span></div>
-            <div class="legend-item"><span class="st-glyph blocked"></span><span>Bloklangan</span></div>
+            <div class="legend-item"><span class="st-glyph blocked"></span><span>Blok</span></div>
           </div>
         </div>
       </aside>
@@ -1812,7 +2021,7 @@
         <div id="state-banner" class="state-banner" role="status" aria-live="polite">
           <div class="state-banner-text">
             <strong id="banner-tag">OFLAYN</strong>
-            <span id="banner-message">Mahalliy progress serveriga ulanib bo'lmadi.</span>
+            <span id="banner-message">Aloqa yo‘q.</span>
             <span id="banner-meta" class="mono" style="color: var(--text-secondary);"></span>
           </div>
           <button id="banner-retry" class="btn btn-sm" type="button">Qayta urinish</button>
@@ -1824,32 +2033,59 @@
             <!-- Overall Progress Metrics -->
             <div class="metrics-strip" id="overview-metrics">
               <div class="metric-cell">
-                <span class="metric-label">Jami bajarilgan</span>
+                <span class="metric-label">Bajarilgan</span>
                 <span class="metric-value empty" id="m-implemented">—</span>
-                <span class="metric-detail" id="m-implemented-detail">Ma'lumot yo'q</span>
+                <span class="metric-detail" id="m-implemented-detail">—</span>
                 <div class="metric-bar"><div class="metric-bar-fill hatched" id="m-implemented-bar"></div></div>
               </div>
               <div class="metric-cell">
-                <span class="metric-label">Jami sinovdan o'tgan</span>
+                <span class="metric-label">Sinovdan</span>
                 <span class="metric-value empty" id="m-tested">—</span>
-                <span class="metric-detail" id="m-tested-detail">Ma'lumot yo'q</span>
+                <span class="metric-detail" id="m-tested-detail">—</span>
                 <div class="metric-bar"><div class="metric-bar-fill hatched" id="m-tested-bar"></div></div>
               </div>
               <div class="metric-cell">
-                <span class="metric-label">Jami tasdiqlangan</span>
+                <span class="metric-label">Tasdiqlangan</span>
                 <span class="metric-value empty" id="m-verified">—</span>
-                <span class="metric-detail" id="m-verified-detail">Ma'lumot yo'q</span>
+                <span class="metric-detail" id="m-verified-detail">—</span>
                 <div class="metric-bar"><div class="metric-bar-fill" id="m-verified-bar"></div></div>
               </div>
               <div class="metric-cell">
-                <span class="metric-label">Qolgan vazifalar</span>
+                <span class="metric-label">Qolgan</span>
                 <span class="metric-value empty" id="m-remaining">—</span>
-                <span class="metric-detail" id="m-remaining-detail">Ma'lumot yo'q</span>
+                <span class="metric-detail" id="m-remaining-detail">—</span>
               </div>
               <div class="metric-cell">
-                <span class="metric-label">Bloklangan vazifalar</span>
+                <span class="metric-label">Blok</span>
                 <span class="metric-value empty" id="m-blocked">—</span>
-                <span class="metric-detail" id="m-blocked-detail">Ma'lumot yo'q</span>
+                <span class="metric-detail" id="m-blocked-detail">—</span>
+              </div>
+            </div>
+
+            <!-- Qisqacha xulosa + AI savol-javob -->
+            <div class="overview-grid" style="margin-bottom:18px;">
+              <div class="panel" id="brief-summary-panel">
+                <div class="panel-header">
+                  <span class="panel-title">Qisqacha xulosa</span>
+                  <span class="mono" id="brief-percent" style="font-size:12px;color:var(--text-secondary);">—</span>
+                </div>
+                <div class="panel-body" style="display:flex;flex-direction:column;gap:10px;font-size:12px;line-height:1.55;">
+                  <div><strong style="color:var(--accent);">Bajarilgan ishlar</strong><ul id="brief-done" style="margin:6px 0 0 18px;padding:0;"></ul></div>
+                  <div><strong style="color:#e0a144;">Qilishi kerak bo'lgan ishlar</strong><ul id="brief-remaining" style="margin:6px 0 0 18px;padding:0;"></ul></div>
+                </div>
+              </div>
+              <div class="panel" id="ai-ask-panel">
+                <div class="panel-header">
+                  <span class="panel-title">Loyiha bo'yicha savol (AI)</span>
+                  <span class="mono" id="ai-provider" style="font-size:11px;color:var(--text-muted);"></span>
+                </div>
+                <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;gap:6px;">
+                    <input id="ai-ask-input" type="text" placeholder="Masalan: qolgan ishlar nima?" style="flex:1;min-width:0;padding:7px 9px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;" />
+                    <button id="ai-ask-btn" class="btn btn-sm btn-primary" type="button">So'rash</button>
+                  </div>
+                  <div id="ai-ask-answer" style="white-space:pre-wrap;font-size:12px;line-height:1.55;color:var(--text-secondary);max-height:260px;overflow:auto;">Loyiha ma'lumotlari va majburiyatlar asosida javob beradi.</div>
+                </div>
               </div>
             </div>
 
@@ -1857,10 +2093,10 @@
             <div class="overview-grid">
               <div class="panel" id="overview-focus-panel">
                 <div class="panel-header">
-                  <span class="panel-title">Joriy ish joylashuvi</span>
+                  <span class="panel-title">Joriy nuqta</span>
                   <div style="display:flex;gap:6px;">
-                    <button id="btn-focus-copy" class="btn btn-sm" type="button" disabled>Yo'lni nusxalash</button>
-                    <button id="btn-focus-map" class="btn btn-sm btn-primary" type="button" disabled>Xaritada ko'rish</button>
+                    <button id="btn-focus-copy" class="btn btn-sm" type="button" disabled>Nusxalash</button>
+                    <button id="btn-focus-map" class="btn btn-sm btn-primary" type="button" disabled>Xaritada</button>
                   </div>
                 </div>
                 <div class="panel-body">
@@ -1870,14 +2106,14 @@
 
               <div class="panel">
                 <div class="panel-header">
-                  <span class="panel-title">Loyiha tuzilmasi</span>
-                  <button id="btn-open-map" class="btn btn-sm" type="button">To'liq xarita</button>
+                  <span class="panel-title">Tuzilma</span>
+                  <button id="btn-open-map" class="btn btn-sm" type="button">Xarita</button>
                 </div>
                 <div class="panel-body" style="display:flex;flex-direction:column;gap:14px;">
                   <div id="overview-hierarchy-stats" class="kv-list" style="border-top:none;"></div>
                   <div class="mini-map-box">
                     <div id="overview-mini-map" class="mini-map-preview">
-                      <span class="mono" style="font-size:11px;color:var(--text-muted);">Mahalliy serverdan xarita kutilmoqda</span>
+                      <span class="mono" style="font-size:11px;color:var(--text-muted);">Kutilmoqda</span>
                     </div>
                   </div>
                 </div>
@@ -1887,8 +2123,8 @@
             <!-- Phase Progress Timeline -->
             <div>
               <div class="section-head" style="margin-bottom:12px;">
-                <span class="section-title">Rivojlanish jarayoni jadvali</span>
-                <span class="section-sub" id="timeline-summary">Bosqichlar yuklanmagan</span>
+                <span class="section-title">Jarayon</span>
+                <span class="section-sub" id="timeline-summary">—</span>
               </div>
               <div id="overview-timeline"></div>
             </div>
@@ -1896,8 +2132,8 @@
             <!-- Recent Work History -->
             <div>
               <div class="section-head" style="margin-bottom:12px;">
-                <span class="section-title">So'nggi ish tarixi</span>
-                <button class="btn btn-sm btn-ghost" type="button" data-jump-view="history">Barchasini ko'rish</button>
+                <span class="section-title">So'nggi hodisalar</span>
+                <button class="btn btn-sm btn-ghost" type="button" data-jump-view="history">Barchasi</button>
               </div>
               <div id="overview-history"></div>
             </div>
@@ -1942,14 +2178,12 @@
 
             <div id="map-empty-overlay" class="map-empty-overlay">
               <div class="map-empty-card">
-                <div class="map-empty-title" id="map-empty-title">MAHALLIY PROGRESS SERVERI KUTILMOQDA</div>
-                <div class="map-empty-body" id="map-empty-body">
-                  Hozircha loyiha tugunlari yuklanmagan. Ushbu panel faqat backenddan kelgan real ma'lumotlarni ko'rsatadi va soxta tuzilma yoki foizlar yaratmaydi.
-                </div>
+                <div class="map-empty-title" id="map-empty-title">XARITA KUTILMOQDA</div>
+                <div class="map-empty-body" id="map-empty-body">Faqat real ma'lumotlar ko'rsatiladi.</div>
                 <div class="map-empty-meta">
-                  <span id="map-empty-endpoint">Manzil: cloud /api/map</span>
-                  <span id="map-empty-status">Holat: ulanmoqda</span>
-                  <span id="map-empty-updated">Oxirgi muvaffaqiyatli yangilanish: hech qachon</span>
+                  <span id="map-empty-endpoint">/api/map</span>
+                  <span id="map-empty-status">Ulanmoqda</span>
+                  <span id="map-empty-updated"></span>
                 </div>
                 <div style="display:flex;gap:8px;padding-top:4px;">
                   <button id="map-empty-retry" class="btn btn-primary" type="button">Qayta ulanish</button>
@@ -1961,7 +2195,7 @@
               <span id="hud-mode">UMUMIY</span>
               <span id="hud-lod">DARAJA: —</span>
               <span id="hud-nodes">TUGUNLAR: 0</span>
-              <span>G'ILDIRAK: MASSHTAB · SURISH: HARAKAT · 2×BOSISH: OCHISH</span>
+              <span>MASSHTAB · SURISH · OCHISH</span>
             </div>
           </div>
         </section>
@@ -1970,8 +2204,8 @@
         <section id="view-phases" class="view-pane" aria-label="Rivojlanish bosqichlari">
           <div class="pane-inner">
             <div class="section-head">
-              <span class="section-title">Rivojlanish bosqichlari</span>
-              <span class="section-sub" id="phases-summary">0 bosqich</span>
+              <span class="section-title">Bosqichlar</span>
+              <span class="section-sub" id="phases-summary">0</span>
             </div>
             <div id="phases-timeline"></div>
             <div id="phases-table-container"></div>
@@ -2019,8 +2253,8 @@
         <section id="view-tests" class="view-pane" aria-label="Testlar">
           <div class="pane-inner">
             <div class="section-head">
-              <span class="section-title">Testlar va tasdiqlash dalillari</span>
-              <span class="section-sub" id="tests-summary">0 yozuv</span>
+              <span class="section-title">Testlar</span>
+              <span class="section-sub" id="tests-summary">0</span>
             </div>
             <div id="tests-container"></div>
           </div>
@@ -2041,9 +2275,9 @@
         <section id="view-history" class="view-pane" aria-label="Ish tarixi">
           <div class="pane-inner">
             <div class="section-head">
-              <span class="section-title">Ish tarixi</span>
+              <span class="section-title">Tarix</span>
               <div style="display:flex;align-items:center;gap:8px;">
-                <span class="section-sub" id="history-summary">0 hodisa</span>
+                <span class="section-sub" id="history-summary">0</span>
                 <button id="btn-history-order" class="btn btn-sm" type="button">Avval yangilari</button>
               </div>
             </div>
@@ -3074,7 +3308,8 @@
           fetchJson("/api/progress"),
           fetchJson("/api/map"),
           fetchJson("/api/current-focus"),
-          fetchJson("/api/logs")
+          fetchJson("/api/logs"),
+          fetchJson("/api/summary")
         ]);
 
         let anyOk = false;
@@ -3102,6 +3337,10 @@
         if (results[4].status === "fulfilled") {
           anyOk = true;
           state.logs = normalizeLogs(results[4].value);
+        }
+        if (results[5].status === "fulfilled") {
+          anyOk = true;
+          renderBriefSummary(results[5].value);
         }
 
         if (anyOk) {
@@ -3969,19 +4208,19 @@
       const up = document.getElementById("map-empty-updated");
 
       if (state.connMode === "offline") {
-        title.textContent = "OFLAYN · XARITA MA'LUMOTI YO'Q";
-        body.textContent = "Mahalliy progress serveriga ulanib bo'lmadi. Panel soxta tugunlar yoki foizlarsiz faol holda qolmoqda.";
+        title.textContent = "OFLAYN";
+        body.textContent = "Aloqa yo‘q.";
       } else if (state.connMode === "connecting") {
-        title.textContent = "MAHALLIY SERVERGA ULANMOQDA";
-        body.textContent = "Mahalliy progress backendidan loyihaning ierarxik tuzilmasi so'ralmoqda.";
+        title.textContent = "ULANMOQDA";
+        body.textContent = "Faqat real ma'lumotlar ko'rsatiladi.";
       } else {
-        title.textContent = "LOYIHA TUGUNLARI YUBORILMAGAN";
-        body.textContent = "Server javob berdi, biroq /api/map manzilidan ko'rsatish uchun ierarxik loyiha tugunlari kelmadi.";
+        title.textContent = "TUGUNLAR YO'Q";
+        body.textContent = "Faqat real ma'lumotlar ko'rsatiladi.";
       }
       const modeNames = { live: "jonli", polling: "polling", connecting: "ulanmoqda", offline: "oflayn" };
-      ep.textContent = "Manzil: " + API_BASE + "/api/map";
-      st.textContent = "Holat: " + (modeNames[state.connMode] || state.connMode) + (state.lastError ? " (" + state.lastError + ")" : "");
-      up.textContent = "Oxirgi muvaffaqiyatli yangilanish: " + (state.lastSuccessAt ? formatTime(state.lastSuccessAt) : "hech qachon");
+      ep.textContent = API_BASE + "/api/map";
+      st.textContent = modeNames[state.connMode] || state.connMode;
+      up.textContent = "";
     }
 
     function updateModeButtons() {
@@ -4060,7 +4299,7 @@
 
       glyph.className = "conn-glyph " + state.connMode;
       const modeText = {
-        live: "JONLI · SSE",
+        live: "JONLI",
         polling: "POLLING",
         connecting: "ULANMOQDA",
         offline: "OFLAYN"
@@ -4071,22 +4310,28 @@
       backendEl.classList.toggle("muted", !state.backendStatus || state.connMode === "offline");
 
       if (state.lastSuccessAt) {
-        updatedEl.textContent = formatClock(state.lastSuccessAt) + (state.isStale ? " (eski)" : "");
+        updatedEl.textContent = formatClock(state.lastSuccessAt) + (state.isStale ? " · eski" : "");
         updatedEl.classList.toggle("muted", state.isStale);
       } else {
-        updatedEl.textContent = "Hech qachon";
+        updatedEl.textContent = "—";
         updatedEl.classList.add("muted");
       }
 
       const vPct = state.progress && state.progress.summary ? state.progress.summary.verifiedPct : null;
-      verifiedEl.textContent = vPct !== null ? formatPct(vPct) : "—";
+      const nextPct = vPct !== null ? formatPct(vPct) : "—";
+      if (verifiedEl.textContent !== nextPct) {
+        verifiedEl.textContent = nextPct;
+        verifiedEl.classList.remove("changed");
+        void verifiedEl.offsetWidth;
+        verifiedEl.classList.add("changed");
+      }
 
       const meta = state.backendMeta;
       if (meta && (meta.last_sync || meta.machine_status)) {
         const si = document.getElementById("sidebar-stream-info");
         if (si) {
-          const ag = meta.machine_status === "online" ? "LOCAL AGENT ONLINE" : "LOCAL AGENT OFFLINE";
-          const ls = meta.last_sync ? " | LAST SYNC " + String(meta.last_sync).slice(11, 19) + "Z" : "";
+          const ag = meta.machine_status === "online" ? "AGENT ONLINE" : "AGENT OFFLINE";
+          const ls = meta.last_sync ? " · " + String(meta.last_sync).slice(11, 19) : "";
           si.textContent = ag + ls;
         }
       }
@@ -4101,11 +4346,9 @@
 
       if (state.connMode === "offline") {
         banner.classList.add("visible");
-        tag.textContent = state.isStale ? "OFLAYN · ESKIRGAN NUSXA" : "OFLAYN";
-        msg.textContent = state.isStale
-          ? "Mahalliy progress serveriga ulanib bo'lmadi. Xotiradagi oxirgi nusxa ko'rsatilmoqda (jonli emas)."
-          : API_BASE + " bilan aloqa yo'q. Jonli loyiha ma'lumotlari yuklanmagan.";
-        meta.textContent = "Oxirgi yangilanish: " + (state.lastSuccessAt ? formatTime(state.lastSuccessAt) : "hech qachon");
+        tag.textContent = state.isStale ? "ESKIRGAN" : "OFLAYN";
+        msg.textContent = state.isStale ? "Oxirgi nusxa ko'rsatilmoqda." : "Aloqa yo‘q.";
+        meta.textContent = state.lastSuccessAt ? formatTime(state.lastSuccessAt) : "";
       } else {
         banner.classList.remove("visible");
       }
@@ -5014,6 +5257,50 @@
       initMapInteractions();
       initSearch();
     }
+
+    function renderBriefSummary(data) {
+      if (!data || typeof data !== "object") return;
+      const pct = document.getElementById("brief-percent");
+      const done = document.getElementById("brief-done");
+      const rem = document.getElementById("brief-remaining");
+      if (pct) pct.textContent = `${data.verified_percent ?? "—"}% · ${data.verified_tasks ?? "?"}/${data.total_tasks ?? "?"}`;
+      if (done) done.innerHTML = (data.bajarildi || []).map((x) => `<li>${String(x).replace(/</g, "&lt;")}</li>`).join("");
+      if (rem) rem.innerHTML = (data.qolgan_islar || []).map((x) => `<li>${String(x).replace(/</g, "&lt;")}</li>`).join("");
+    }
+
+    async function askProject() {
+      const input = document.getElementById("ai-ask-input");
+      const out = document.getElementById("ai-ask-answer");
+      const prov = document.getElementById("ai-provider");
+      const btn = document.getElementById("ai-ask-btn");
+      const q = (input && input.value || "").trim();
+      if (!q || !out) return;
+      if (btn) btn.disabled = true;
+      out.textContent = "Yozilmoqda...";
+      try {
+        const res = await fetch(API_BASE + "/api/assistant/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Server xatosi");
+        out.textContent = data.answer || "Javob bo'sh";
+        if (prov) prov.textContent = data.provider || "";
+        if (input) input.value = "";
+      } catch (err) {
+        out.textContent = "Xato: " + (err && err.message ? err.message : "aloqa uzildi");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    const askBtn = document.getElementById("ai-ask-btn");
+    const askInput = document.getElementById("ai-ask-input");
+    if (askBtn) askBtn.addEventListener("click", askProject);
+    if (askInput) askInput.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") { ev.preventDefault(); askProject(); }
+    });
 
     // Boot
     initEvents();
