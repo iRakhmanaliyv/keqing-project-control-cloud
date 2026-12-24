@@ -264,6 +264,101 @@ class StateStore:
 
 store = StateStore(STATE_PATH)
 
+MAX_CHAT_MESSAGES = 120
+MAX_IMAGE_BYTES = 4 * 1024 * 1024
+ALLOWED_IMAGE_MIMES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
+
+
+class ChatStore:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self._lock = asyncio.Lock()
+        self._init_db()
+
+    def _init_db(self) -> None:
+        try:
+            conn = sqlite3.connect(str(self.path))
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS chat_messages ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, role TEXT NOT NULL, "
+                "text TEXT NOT NULL, image TEXT, created_at TEXT NOT NULL)"
+            )
+            conn.commit()
+            conn.close()
+        except Exception:
+            pass
+
+    async def all(self, limit: int = MAX_CHAT_MESSAGES) -> List[Dict[str, Any]]:
+        def _read() -> List[Dict[str, Any]]:
+            conn = sqlite3.connect(str(self.path))
+            rows = conn.execute(
+                "SELECT id, role, text, image, created_at FROM chat_messages "
+                "ORDER BY id DESC LIMIT ?", (max(1, min(limit, MAX_CHAT_MESSAGES)),)
+            ).fetchall()
+            conn.close()
+            return [
+                {"id": r[0], "role": r[1], "text": r[2], "image": r[3], "created_at": r[4]}
+                for r in reversed(rows)
+            ]
+        async with self._lock:
+            return await asyncio.to_thread(_read)
+
+    async def add(self, role: str, text: str, image: Optional[str] = None) -> Dict[str, Any]:
+        created = utc_now()
+        def _write() -> int:
+            conn = sqlite3.connect(str(self.path))
+            cur = conn.execute(
+                "INSERT INTO chat_messages(role, text, image, created_at) VALUES(?, ?, ?, ?)",
+                (role, text[:6000], image, created),
+            )
+            conn.commit()
+            row_id = int(cur.lastrowid)
+            conn.execute(
+                "DELETE FROM chat_messages WHERE id NOT IN "
+                "(SELECT id FROM chat_messages ORDER BY id DESC LIMIT ?)", (MAX_CHAT_MESSAGES,)
+            )
+            conn.commit()
+            conn.close()
+            return row_id
+        async with self._lock:
+            row_id = await asyncio.to_thread(_write)
+        return {"id": row_id, "role": role, "text": text[:6000], "image": image, "created_at": created}
+
+    async def clear(self) -> None:
+        def _write() -> None:
+            conn = sqlite3.connect(str(self.path))
+            conn.execute("DELETE FROM chat_messages")
+            conn.commit()
+            conn.close()
+        async with self._lock:
+            await asyncio.to_thread(_write)
+
+
+chat_store = ChatStore(STATE_PATH)
+
+
+def parse_image_data_url(value: Optional[str]) -> Optional[Dict[str, str]]:
+    if not value:
+        return None
+    raw = value.strip()
+    mime = "image/png"
+    b64 = raw
+    if raw.startswith("data:"):
+        head, _, rest = raw.partition(",")
+        if not rest or ";base64" not in head.lower():
+            raise HTTPException(status_code=400, detail="Rasm formati noto'g'ri (base64 data URL kerak)")
+        mime = head[5:].split(";", 1)[0].lower()
+        b64 = rest
+    if mime not in ALLOWED_IMAGE_MIMES:
+        raise HTTPException(status_code=400, detail="Faqat PNG, JPEG, WebP yoki GIF rasm qabul qilinadi")
+    try:
+        decoded = base64.b64decode(b64, validate=True)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Rasm base64 kodlanishi noto'g'ri")
+    if len(decoded) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Rasm 4 MB dan kichik bo'lishi kerak")
+    return {"mime_type": mime, "data": b64}
+
 
 def require_sync_token(
     x_sync_token: Optional[str] = Header(default=None),
@@ -368,7 +463,8 @@ ASK_MODEL_CHOICES = ["gemini-flash-lite-latest"]
 
 
 class AskPayload(BaseModel):
-    question: str = Field(..., min_length=1, max_length=1000)
+    question: str = Field("", max_length=2000)
+    image: Optional[str] = None
 
 
 def build_project_context() -> str:
@@ -435,28 +531,54 @@ def provider_call(url: str, headers: Dict[str, str], body: Dict[str, Any], timeo
         return data["choices"][0]["message"]["content"].strip()
 
 
-async def ask_ai(question: str) -> Dict[str, Any]:
+async def ask_ai(question: str, image: Optional[Dict[str, str]] = None,
+                 history: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     system = PROJECT_OBLIGATIONS + "\n\nJORIY LOYIHA MA'LUMOTLARI (faqat shunga asoslanib javob bering):\n" + build_project_context()
-    prompt = f"{system}\n\nFOYDALANUVCHI SAVOLI: {question}\nJAVOB (o'zbekcha, qisqa va aniq, faktlarga asoslangan):"
+    recent = (history or [])[-16:]
+    gemini_contents: List[Dict[str, Any]] = []
+    for msg in recent:
+        role = "model" if msg.get("role") == "assistant" else "user"
+        parts: List[Dict[str, Any]] = []
+        text = str(msg.get("text") or "").strip()
+        if msg.get("image") and role == "user":
+            text = (text + "\n[Oldin rasm yuborilgan]").strip()
+        if text:
+            parts.append({"text": text[:6000]})
+        if parts:
+            gemini_contents.append({"role": role, "parts": parts})
+    user_parts: List[Dict[str, Any]] = []
+    if image:
+        user_parts.append({"inline_data": {"mime_type": image["mime_type"], "data": image["data"]}})
+    user_parts.append({"text": question or "Rasmni tahlil qilib, loyiha bo'yicha qisqa xulosa bering."})
+    gemini_contents.append({"role": "user", "parts": user_parts})
+
     jobs: List[tuple] = []
     gemini_keys = [v.strip() for v in (os.getenv("GEMINI_KEY", ""), os.getenv("GEMINI_EXTRA_KEY", "")) if v.strip()]
     for idx, gemini_key in enumerate(gemini_keys):
         for model in ASK_MODEL_CHOICES:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-            jobs.append((f"gemini{idx}/{model}", url, {}, {"contents": [{"parts": [{"text": prompt}]}]}))
-    openrouter_key = os.getenv("OPENROUTER_KEY", "").strip()
-    if openrouter_key:
-        jobs.append(("openrouter/free", "https://openrouter.ai/api/v1/chat/completions",
-                     {"Authorization": "Bearer " + openrouter_key},
-                     {"model": "openrouter/free", "messages": [{"role": "system", "content": system},
-                      {"role": "user", "content": question}]}))
-    zai_key = os.getenv("ZAI_KEY", "").strip()
-    if zai_key:
-        jobs.append(("zai/glm-4.5-flash", "https://open.bigmodel.cn/api/paas/v4/chat/completions",
-                     {"Authorization": "Bearer " + zai_key},
-                     {"model": "glm-4.5-flash", "messages": [{"role": "system", "content": system},
-                      {"role": "user", "content": question}]}))
+            body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": gemini_contents}
+            jobs.append((f"gemini{idx}/{model}", url, {}, body))
+    text_messages = [{"role": "system", "content": system}]
+    for msg in recent:
+        text_messages.append({"role": "assistant" if msg.get("role") == "assistant" else "user",
+                              "content": str(msg.get("text", ""))[:6000]})
+    text_messages.append({"role": "user", "content": question or "Rasm haqida loyiha nuqtai nazaridan xulosa bering."})
+    if not image:
+        openrouter_key = os.getenv("OPENROUTER_KEY", "").strip()
+        if openrouter_key:
+            jobs.append(("openrouter/free", "https://openrouter.ai/api/v1/chat/completions",
+                         {"Authorization": "Bearer " + openrouter_key},
+                         {"model": "openrouter/free", "messages": text_messages}))
+        zai_key = os.getenv("ZAI_KEY", "").strip()
+        if zai_key:
+            jobs.append(("zai/glm-4.5-flash", "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+                         {"Authorization": "Bearer " + zai_key},
+                         {"model": "glm-4.5-flash", "messages": text_messages}))
     if not jobs:
+        if image:
+            return {"ok": False, "provider": "unavailable",
+                    "answer": "Rasmni tahlil qilish uchun Gemini kaliti sozlanmagan."}
         return {"ok": True, "provider": "local-project-facts", "answer": deterministic_answer(question)}
 
     errors: List[str] = []
@@ -490,6 +612,10 @@ async def ask_ai(question: str) -> Dict[str, Any]:
         for t in tasks:
             if not t.done():
                 t.cancel()
+    if image:
+        return {"ok": False, "provider": "error",
+                "answer": "Rasmni tahlil qilib bo'lmadi (Gemini javob bermadi). Qayta urinib ko'ring.",
+                "provider_errors": errors[:5]}
     return {"ok": True, "provider": "local-project-facts",
             "answer": deterministic_answer(question), "provider_errors": errors[:5]}
 
@@ -527,11 +653,41 @@ async def api_summary():
     }
 
 
+@app.get("/api/assistant/history", dependencies=[Depends(optional_dashboard_auth)])
+async def api_assistant_history(limit: int = 60):
+    return {"messages": await chat_store.all(limit)}
+
+
+@app.post("/api/assistant/new", dependencies=[Depends(optional_dashboard_auth)])
+async def api_assistant_new():
+    await chat_store.clear()
+    return {"ok": True, "timestamp": utc_now()}
+
+
 @app.post("/api/assistant/ask", dependencies=[Depends(optional_dashboard_auth)])
 async def api_assistant_ask(payload: AskPayload):
-    result = await ask_ai(payload.question.strip())
+    question = payload.question.strip()
+    image = parse_image_data_url(payload.image)
+    if not question and not image:
+        raise HTTPException(status_code=400, detail="Savol yoki rasm yuboring")
+    history = await chat_store.all(20)
+    user_msg = await chat_store.add("user", question or "[Rasm]", payload.image)
+    result = await ask_ai(question, image=image, history=history)
+    assistant_msg = await chat_store.add("assistant", result.get("answer", ""))
+    result["user_message"] = user_msg
+    result["assistant_message"] = assistant_msg
     result["timestamp"] = utc_now()
     return result
+
+
+@app.get("/assets/{filename}", dependencies=[Depends(optional_dashboard_auth)])
+async def serve_asset(filename: str):
+    if Path(filename).name != filename:
+        raise HTTPException(status_code=400, detail="Invalid asset")
+    target = DASHBOARD_DIR / "assets" / filename
+    if not target.is_file() or target.suffix.lower() not in {".mp4", ".webm", ".png", ".jpg", ".webp", ".svg"}:
+        raise HTTPException(status_code=404, detail="Asset not found")
+    return FileResponse(str(target), headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/api/health")
