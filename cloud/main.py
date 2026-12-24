@@ -459,13 +459,18 @@ async def ask_ai(question: str) -> Dict[str, Any]:
     if not jobs:
         return {"ok": True, "provider": "local-project-facts", "answer": deterministic_answer(question)}
 
+    errors: List[str] = []
+
     async def call(name: str, url: str, headers: Dict[str, str], body: Dict[str, Any]):
         try:
             ans = await asyncio.to_thread(provider_call, url, headers, body)
             if ans:
                 return name, ans
-        except Exception:
-            return None
+            errors.append(f"{name}: empty response")
+        except urllib.error.HTTPError as e:
+            errors.append(f"{name}: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:120]}")
+        except Exception as e:
+            errors.append(f"{name}: {type(e).__name__} {str(e)[:100]}")
         return None
 
     tasks = [asyncio.create_task(call(*j)) for j in jobs]
@@ -482,7 +487,8 @@ async def ask_ai(question: str) -> Dict[str, Any]:
         for t in tasks:
             if not t.done():
                 t.cancel()
-    return {"ok": True, "provider": "local-project-facts", "answer": deterministic_answer(question)}
+    return {"ok": True, "provider": "local-project-facts",
+            "answer": deterministic_answer(question), "provider_errors": errors[:5]}
 
 
 @app.get("/api/summary", dependencies=[Depends(optional_dashboard_auth)])
