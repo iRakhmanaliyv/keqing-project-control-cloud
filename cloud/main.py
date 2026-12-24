@@ -364,7 +364,7 @@ PROJECT_OBLIGATIONS = """KEQING — INTELLIGENT DESKTOP COMPANION loyihasining m
 7. Progress tizimi: .project/PROJECT_MAP.json, progress.json (haqiqiy vazifa daraxtidan hisoblangan foiz, sun'iy foiz taqiqlangan), PROJECT_STATE.md, NEXT_STEP.md, WORK_LOG.md; lokal read-only tracker 127.0.0.1:8766; Render kuzatuv sayti faqat ish jarayonini ko'rsatadi.
 8. Qo'shimcha (foydalanuvchi talabi): ekranda Electron+Three.js kompanion ko'rinishi, bulutsimon o'zbekcha tarjima pufagi, yaponcha ovoz, oddiy suhbat va buyruqlar, Telegram va ixtiyoriy ilovalarni ochish."""
 
-ASK_MODEL_CHOICES = ["gemini-3.6-flash"]
+ASK_MODEL_CHOICES = ["gemini-flash-lite-latest"]
 
 
 class AskPayload(BaseModel):
@@ -439,11 +439,11 @@ async def ask_ai(question: str) -> Dict[str, Any]:
     system = PROJECT_OBLIGATIONS + "\n\nJORIY LOYIHA MA'LUMOTLARI (faqat shunga asoslanib javob bering):\n" + build_project_context()
     prompt = f"{system}\n\nFOYDALANUVCHI SAVOLI: {question}\nJAVOB (o'zbekcha, qisqa va aniq, faktlarga asoslangan):"
     jobs: List[tuple] = []
-    gemini_key = os.getenv("GEMINI_KEY", "").strip()
-    if gemini_key:
+    gemini_keys = [v.strip() for v in (os.getenv("GEMINI_KEY", ""), os.getenv("GEMINI_EXTRA_KEY", "")) if v.strip()]
+    for idx, gemini_key in enumerate(gemini_keys):
         for model in ASK_MODEL_CHOICES:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-            jobs.append((f"gemini/{model}", url, {}, {"contents": [{"parts": [{"text": prompt}]}]}))
+            jobs.append((f"gemini{idx}/{model}", url, {}, {"contents": [{"parts": [{"text": prompt}]}]}))
     openrouter_key = os.getenv("OPENROUTER_KEY", "").strip()
     if openrouter_key:
         jobs.append(("openrouter/free", "https://openrouter.ai/api/v1/chat/completions",
@@ -474,15 +474,18 @@ async def ask_ai(question: str) -> Dict[str, Any]:
         return None
 
     tasks = [asyncio.create_task(call(*j)) for j in jobs]
+    pending = set(tasks)
+    deadline = time.monotonic() + 28
     try:
-        done, _ = await asyncio.wait(tasks, timeout=28, return_when=asyncio.FIRST_COMPLETED)
-        for t in done:
-            res = t.result()
-            if res:
-                for other in tasks:
-                    if other is not t:
+        while pending and time.monotonic() < deadline:
+            done, pending = await asyncio.wait(
+                pending, timeout=max(0.1, deadline - time.monotonic()), return_when=asyncio.FIRST_COMPLETED)
+            for t in done:
+                res = t.result()
+                if res:
+                    for other in pending:
                         other.cancel()
-                return {"ok": True, "provider": res[0], "answer": res[1]}
+                    return {"ok": True, "provider": res[0], "answer": res[1]}
     finally:
         for t in tasks:
             if not t.done():
