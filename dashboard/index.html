@@ -1905,6 +1905,9 @@
 
     /* === iOS 27 / Liquid Glass design layer === */
     :root {
+      --bg-obsidian: transparent;
+      --bg-glass: rgba(16, 20, 30, 0.2);
+      --bg-glass-strong: rgba(12, 15, 22, 0.3);
       --glass-fill: rgba(14, 17, 24, 0.26);
       --glass-fill-strong: rgba(12, 15, 22, 0.34);
       --glass-border: rgba(255, 255, 255, 0.14);
@@ -1998,6 +2001,31 @@
       background: rgba(14, 17, 24, 0.42);
       backdrop-filter: blur(18px) saturate(130%);
       -webkit-backdrop-filter: blur(18px) saturate(130%);
+    }
+    .main-viewport {
+      background-color: transparent;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .map-stage {
+      background-color: rgba(10, 13, 20, 0.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .mini-map-box {
+      background: rgba(10, 13, 20, 0.16);
+      backdrop-filter: blur(14px) saturate(130%);
+      -webkit-backdrop-filter: blur(14px) saturate(130%);
+    }
+    .metrics-strip, .timeline-strip, .data-table-wrap, .empty-state, .history-list, .map-toolbar, .segmented, .panel, .metric-cell {
+      backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+    }
+    .data-table thead th, .panel-header, .map-toolbar {
+      background: rgba(255, 255, 255, 0.045) !important;
+    }
+    .timeline-phase, .map-node, .map-link, .history-row, .sublist-item {
+      background-color: rgba(255, 255, 255, 0.025);
     }
     .btn, .nav-item, .inspector-tab, .segmented button {
       transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 180ms var(--ease-out);
