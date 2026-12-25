@@ -1905,11 +1905,11 @@
 
     /* === iOS 27 / Liquid Glass design layer === */
     :root {
-      --glass-fill: rgba(20, 22, 29, 0.58);
-      --glass-fill-strong: rgba(16, 18, 24, 0.74);
-      --glass-border: rgba(255, 255, 255, 0.12);
-      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      --glass-blur: blur(26px) saturate(145%);
+      --glass-fill: rgba(14, 17, 24, 0.26);
+      --glass-fill-strong: rgba(12, 15, 22, 0.34);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      --glass-blur: blur(20px) saturate(135%);
       --radius-tech: 10px;
       --radius-ai: 22px;
       --ai-accent: #d9e6ff;
@@ -1926,18 +1926,18 @@
     #bg-video {
       z-index: -3;
       object-fit: cover;
-      filter: saturate(0.65) contrast(1.04) brightness(0.62);
-      transform: scale(1.03);
+      object-position: center;
+      filter: saturate(0.78) contrast(1.02) brightness(0.78);
+      transform: scale(1.01);
+      background: #0a0d14;
     }
     #bg-scrim {
       z-index: -2;
-      background: rgba(5, 7, 11, 0.58);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
+      background: rgba(4, 6, 10, 0.22);
     }
     #bg-vignette {
       z-index: -1;
-      background: radial-gradient(ellipse at 50% 38%, rgba(255,255,255,0.03) 0%, rgba(4,5,9,0.55) 78%, rgba(3,4,7,0.82) 100%);
+      background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0.02) 0%, rgba(3,4,8,0.24) 62%, rgba(2,3,6,0.52) 100%);
     }
 
     .app-shell {
@@ -1948,42 +1948,56 @@
     .topbar {
       background: var(--glass-fill-strong);
       border-bottom: 1px solid var(--glass-border);
-      box-shadow: var(--glass-highlight), 0 8px 32px rgba(0, 0, 0, 0.24);
+      box-shadow: var(--glass-highlight), 0 8px 24px rgba(0, 0, 0, 0.12);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
     }
     .sidebar, .inspector {
-      background: var(--glass-fill);
+      background: rgba(10, 13, 20, 0.22);
       border-color: var(--glass-border);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
       box-shadow: var(--glass-highlight);
     }
+    .workspace, .main-content, .pane-inner, .view-pane, .sidebar-footer, .sidebar-search, .inspector-body, .inspector-tabs, .topbar-left, .topbar-right {
+      background: transparent !important;
+    }
     .panel {
-      background: var(--glass-fill);
-      border: 1px solid var(--glass-border);
+      background: rgba(16, 20, 30, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: var(--radius-tech);
-      box-shadow: var(--glass-highlight), 0 12px 34px rgba(0, 0, 0, 0.22);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--glass-highlight), 0 10px 28px rgba(0, 0, 0, 0.14);
+      backdrop-filter: blur(18px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
       transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
     }
     .panel:hover {
-      border-color: rgba(255, 255, 255, 0.2);
-      box-shadow: var(--glass-highlight), 0 16px 42px rgba(0, 0, 0, 0.3);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow: var(--glass-highlight), 0 14px 34px rgba(0, 0, 0, 0.2);
     }
     .panel-header {
-      background: rgba(255, 255, 255, 0.028);
-      border-bottom-color: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.035);
+      border-bottom-color: rgba(255, 255, 255, 0.09);
       border-radius: var(--radius-tech) var(--radius-tech) 0 0;
     }
+    .panel-body, .map-toolbar, .location-block, .blockers-empty, .history-row, .section-head, .metrics-strip, .overview-grid {
+      background: transparent;
+    }
     .metric-cell {
-      background: var(--glass-fill);
-      border: 1px solid var(--glass-border);
+      background: rgba(16, 20, 30, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: var(--radius-tech);
       box-shadow: var(--glass-highlight);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: blur(18px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
+    }
+    .data-table th, .data-table td, .sublist, .sublist-item, .timeline, .map-empty-overlay {
+      background-color: transparent;
+    }
+    .state-banner, .search-results, .map-context-menu {
+      background: rgba(14, 17, 24, 0.42);
+      backdrop-filter: blur(18px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
     }
     .btn, .nav-item, .inspector-tab, .segmented button {
       transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 180ms var(--ease-out);
@@ -2020,15 +2034,15 @@
       display: flex;
       flex-direction: column;
       border-radius: var(--radius-ai);
-      background: linear-gradient(160deg, rgba(46, 52, 72, 0.52), rgba(18, 20, 28, 0.66));
+      background: linear-gradient(160deg, rgba(40, 48, 68, 0.3), rgba(14, 17, 24, 0.24));
       border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 20px 54px rgba(0, 0, 0, 0.34);
-      backdrop-filter: blur(32px) saturate(160%);
-      -webkit-backdrop-filter: blur(32px) saturate(160%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 40px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
       overflow: hidden;
     }
     #ai-chat-panel .panel-header {
-      background: rgba(255, 255, 255, 0.035);
+      background: rgba(255, 255, 255, 0.04);
       border-radius: var(--radius-ai) var(--radius-ai) 0 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
