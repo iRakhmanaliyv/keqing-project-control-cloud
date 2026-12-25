@@ -1924,7 +1924,7 @@
       pointer-events: none;
     }
     #bg-video {
-      z-index: -3;
+      z-index: 0;
       object-fit: cover;
       object-position: center;
       filter: saturate(0.78) contrast(1.02) brightness(0.78);
@@ -1932,18 +1932,18 @@
       background: #0a0d14;
     }
     #bg-scrim {
-      z-index: -2;
+      z-index: 1;
       background: rgba(4, 6, 10, 0.22);
     }
     #bg-vignette {
-      z-index: -1;
+      z-index: 2;
       background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0.02) 0%, rgba(3,4,8,0.24) 62%, rgba(2,3,6,0.52) 100%);
     }
 
     .app-shell {
       background: transparent;
       position: relative;
-      z-index: 0;
+      z-index: 3;
     }
     .topbar {
       background: var(--glass-fill-strong);
